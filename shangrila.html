@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【無料】eシャングリラ・フロンティア | パチンコシミュレーター</title>
+    <meta name="machine-title" content="eシャングリラ・フロンティア">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #05131a; color: #eeeeee; text-align: center; padding-bottom: 60px; margin: 0; padding: 20px; }
+        h1 { color: #00e5ff; text-shadow: 0 0 15px rgba(0, 229, 255, 0.8), 0 0 25px #2979ff; font-weight: 900; letter-spacing: 2px; }
+        .main-container { display: flex; justify-content: center; align-items: flex-start; gap: 20px; flex-wrap: wrap; max-width: 1000px; margin: 0 auto; }
+        .left-panel, .right-panel { flex: 1; min-width: 320px; }
+        .left-panel { max-width: 500px; }
+        .right-panel { max-width: 400px; }
+        .stats-board { background-color: #0a2230; border: 2px solid #00e5ff; border-radius: 10px; padding: 15px; margin-bottom: 20px; display: flex; justify-content: space-around; font-size: 1.1em; box-shadow: inset 0 0 15px rgba(0, 229, 255, 0.4); }
+        .stat-item span { display: block; font-weight: bold; color: #ffea00; font-size: 1.3em; margin-top: 5px; }
+        button { background: linear-gradient(180deg, #00b0ff 0%, #01579b 100%); color: white; border: 1px solid #ffea00; padding: 12px 25px; font-size: 1.1em; border-radius: 5px; cursor: pointer; font-weight: bold; margin: 5px; transition: transform 0.1s, box-shadow 0.2s; }
+        button:hover { transform: scale(1.05); box-shadow: 0 0 15px #00e5ff; }
+        button:disabled { background: #162a36; border-color: #444; color: #777; cursor: not-allowed; transform: scale(1); box-shadow: none; }
+        .log-container { background-color: #000000; border: 1px solid #00e5ff; border-radius: 5px; height: 420px; overflow-y: auto; padding: 10px; text-align: left; font-family: 'Courier New', Courier, monospace; line-height: 1.5; }
+        .log-entry { margin: 5px 0; }
+        .color-hit { color: #00e5ff; font-weight: bold; text-shadow: 0 0 5px #00b0ff; }
+        .color-normal { color: #bdbdbd; }
+        .color-fall { color: #757575; font-weight: bold; }
+        .color-lt { color: #00e676; font-weight: bold; text-shadow: 0 0 6px #00e676; }
+        .color-4500 { color: #ff9100; font-weight: 900; text-shadow: 0 0 8px #ff6d00; }
+        .color-uwanose { color: #ffea00; font-weight: 900; text-shadow: 0 0 12px #ff1744, 0 0 20px #ffea00; font-size: 1.06em; }
+        .data-lamp-container { background-color: #0a2230; border: 3px solid #00e5ff; border-radius: 8px; padding: 15px; box-shadow: 0 0 15px rgba(0, 229, 255, 0.35); }
+        .data-lamp-title { color: #ffea00; margin-top: 0; margin-bottom: 15px; text-align: center; font-family: 'Courier New', Courier, monospace; text-shadow: 0 0 5px #00b0ff; letter-spacing: 2px; }
+        table.data-lamp { width: 100%; border-collapse: collapse; color: #fff; font-family: 'Courier New', Courier, monospace; }
+        table.data-lamp th, table.data-lamp td { border: 1px solid #0277bd; padding: 10px 5px; text-align: center; }
+        table.data-lamp th { background-color: #01436a; color: #ffea00; font-size: 0.9em; }
+        table.data-lamp tr:nth-child(even) { background-color: #05131a; }
+        table.data-lamp td.hit-spins { color: #ffea00; font-weight: bold; }
+        table.data-lamp td.hit-rush { color: #00e676; font-weight: bold; }
+        table.data-lamp td.hit-payout { color: #00e5ff; font-weight: bold; }
+        .empty-row { color: #444 !important; }
+    </style>
+    <link rel="stylesheet" href="mobile.css">
+    <link rel="stylesheet" href="hall-titles.css">
+</head>
+<body>
+    <h1>🎰 パチンコシミュレーター <br><span style="font-size: 0.5em; color: #ffea00;">eシャングリラ・フロンティア (1/399.9)</span></h1>
+    <div class="main-container">
+        <div class="left-panel">
+            <div class="stats-board">
+                <div class="stat-item">當前轉數 <span id="ui-spins">0</span></div>
+                <div class="stat-item">本次出玉 <span id="ui-payout">0</span></div>
+                <div class="stat-item">本次連莊 <span id="ui-rush">0</span></div>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <button id="btn-play" onclick="startPlay()">▶️ 遊技開始</button>
+            </div>
+            <div class="log-container" id="log-box"></div>
+        </div>
+        <div class="right-panel">
+            <div class="data-lamp-container">
+                <h3 class="data-lamp-title">DATA LAMP (最近10次)</h3>
+                <table class="data-lamp">
+                    <thead><tr><th>前次</th><th>當選回轉数</th><th>連莊数</th><th>獲得出玉</th></tr></thead>
+                    <tbody id="history-tbody"><tr><td colspan="4" class="empty-row">- 無紀錄 -</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+        class ShangriLaFrontier {
+            constructor() {
+                this.state = "NORMAL"; // NORMAL, LT
+                this.session_spins = 0;
+                this.session_payout = 0;
+                this.session_rush_count = 0;
+                this.history = [];
+            }
+
+            // 🔥 超神ゲーBOOST (右打ち中2%の10R×3回＋α当選時のみ発動)
+            async run4500Uwanose() {
+                let totalBonus = 4500;
+                this.session_payout += 4500;
+                addLog(`🌈🔥 【10R×3回＋α (4500個＋α)】当選！！ 超神ゲーBOOST発動！！`, "color-uwanose");
+                updateUI();
+                await sleep(600);
+
+                let loopCount = 0;
+                let keepGoing = true;
+
+                while (keepGoing) {
+                    loopCount++;
+                    const r = Math.random();
+                    // 出玉上乗せ時割合: 1500個(50%終了), 3000個(34%終了), 3000or4500個+α(16%継続)
+                    if (r < 0.50) {
+                        totalBonus += 1500;
+                        this.session_payout += 1500;
+                        this.session_rush_count += 1;
+                        addLog(`   💥 上乗せ ${loopCount}回目：+1500個 (10R) → BOOST終了`, "color-4500");
+                        keepGoing = false;
+                    } else if (r < 0.84) {
+                        totalBonus += 3000;
+                        this.session_payout += 3000;
+                        this.session_rush_count += 2;
+                        addLog(`   💥 上乗せ ${loopCount}回目：+3000個 (10R×2回) → BOOST終了`, "color-4500");
+                        keepGoing = false;
+                    } else {
+                        // 16%：3000個or4500個＋α (継続濃厚)
+                        const addVal = Math.random() < 0.50 ? 3000 : 4500;
+                        const addRounds = addVal / 1500;
+                        totalBonus += addVal;
+                        this.session_payout += addVal;
+                        this.session_rush_count += addRounds;
+                        addLog(`   ⚡⚡ 上乗せ ${loopCount}回目：+${addVal}個＋α (継続濃厚!!) (計 ${totalBonus.toLocaleString()}玉)`, "color-uwanose");
+                    }
+                    updateUI();
+                    await sleep(520);
+                }
+
+                addLog(`👑 超神ゲーBOOST決着！ 今回獲得合計：${totalBonus.toLocaleString()} 玉！！`, "color-uwanose");
+            }
+
+            async play_normal() {
+                this.session_spins += 1;
+                if (this.session_spins % 100 === 0) addLog(`現在回轉数: ${this.session_spins}`, "color-normal");
+
+                // 通常時合算 約1/349.9 (図柄揃い 1/399.9 + 2Rエナジーチャージ 約1/2798.5)
+                if (Math.random() < 1 / 349.9) {
+                    const isZugara = Math.random() < (349.9 / 399.9);
+                    this.session_rush_count = 1;
+
+                    if (isZugara) {
+                        this.session_payout += 1500;
+                        // 図柄揃い内訳: LT突入 53/99 (約53.54%), 時短なし 46/99 (約46.46%)
+                        if (Math.random() < (53 / 99)) {
+                            addLog(`\n[${this.session_spins} 回轉] 🌈 7図柄揃い / 演出成功！ SHANGRI-LA FRONTIER BONUS！！ (1500玉)`, "color-hit");
+                            this.state = "LT";
+                            addLog("⚔️ 神ゲー SHANGRI-LA FRONTIER (ST134回転・LT発動) 突入！！", "color-lt");
+                            updateUI(); await sleep(1000);
+                            await this.play_lt();
+                        } else {
+                            addLog(`\n[${this.session_spins} 回轉] 🎯 ログインチャレンジBONUS... (10R・1500玉)`, "color-hit");
+                            addLog("💀 演出失敗... 時短なし通常へ戻る", "color-fall");
+                            updateUI(); this.record_history();
+                        }
+                    } else {
+                        // 2R エナジーチャージ (300玉) -> 全体大当りの1%分(チャージ内の約8%)でLT昇格
+                        this.session_payout += 300;
+                        if (Math.random() < 0.08) {
+                            addLog(`\n[${this.session_spins} 回轉] ⚡ エナジーチャージ (300玉) からLT昇格発生！！ (1%枠)`, "color-hit");
+                            this.state = "LT";
+                            addLog("⚔️ 神ゲー SHANGRI-LA FRONTIER (ST134回転・LT発動) 突入！！", "color-lt");
+                            updateUI(); await sleep(1000);
+                            await this.play_lt();
+                        } else {
+                            addLog(`\n[${this.session_spins} 回轉] ⚡ エナジーチャージ (2R・300玉) → 通常へ戻る`, "color-fall");
+                            updateUI(); this.record_history();
+                        }
+                    }
+                    return true;
+                }
+                return false;
+            }
+
+            async play_lt() {
+                while (this.state === "LT") {
+                    addLog(`\n===== ⚔️ 神ゲー SHANGRI-LA FRONTIER (ST134回転・実質1/98.5) =====`, "color-lt");
+                    updateUI();
+
+                    let hit = false;
+
+                    for (let i = 1; i <= 134; i++) {
+                        if (this.state === "NORMAL") return;
+                        await sleep(40);
+                        document.getElementById("ui-spins").innerText = `ST残り: ${134 - i}/134`;
+
+                        // 右打ち実質大当り確率 1/98.5
+                        if (Math.random() < 1 / 98.5) {
+                            hit = true;
+                            this.session_rush_count += 1;
+                            addLog(`\n🎉 [ST ${i}回転目] 大当り！！ (總 ${this.session_rush_count}連)`, "color-hit");
+
+                            // 右打ち中割合: 10R(50%), 10R×3回(48%), 10R×3回＋α(2%)
+                            const r = Math.random();
+                            if (r < 0.02) {
+                                await this.run4500Uwanose();
+                            } else if (r < 0.50) {
+                                this.session_payout += 4500;
+                                addLog(`🔥 10R×3回 BONUS！！ (4500玉)`, "color-4500");
+                                updateUI();
+                            } else {
+                                this.session_payout += 1500;
+                                addLog(`▶ 10R BONUS！ (1500玉)`, "color-hit");
+                                updateUI();
+                            }
+
+                            addLog(`💰 累積出玉: ${this.session_payout.toLocaleString()} 玉`);
+                            updateUI();
+                            await sleep(700);
+                            break;
+                        }
+                    }
+
+                    if (!hit && this.state === "LT") {
+                        document.getElementById("ui-spins").innerText = `終了`;
+                        addLog(`\n💀 ST134回転スルー... LT終了`, "color-fall");
+                        addLog(`📈 總連莊数: ${this.session_rush_count}連`);
+                        addLog(`💰 最終出玉: ${this.session_payout.toLocaleString()} 玉`);
+                        this.state = "NORMAL";
+                        this.record_history();
+                        updateUI();
+                    }
+                }
+            }
+
+            record_history() {
+                this.history.unshift({ spins: this.session_spins, rush: this.session_rush_count, payout: this.session_payout });
+                if (this.history.length > 10) this.history.pop();
+                renderHistoryTable(this.history);
+                this.session_spins = 0; this.session_payout = 0; this.session_rush_count = 0; this.state = "NORMAL";
+            }
+        }
+
+        let game = new ShangriLaFrontier();
+        window.game = game;
+        let isPlaying = false;
+        const logBox = document.getElementById("log-box");
+        const btnPlay = document.getElementById("btn-play");
+        const historyTbody = document.getElementById("history-tbody");
+
+        function addLog(text, className = "") {
+            const div = document.createElement("div"); div.className = `log-entry ${className}`; div.innerText = text;
+            logBox.appendChild(div); logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function updateUI() {
+            if (game.state === "NORMAL") document.getElementById("ui-spins").innerText = game.session_spins;
+            document.getElementById("ui-payout").innerText = game.session_payout;
+            document.getElementById("ui-rush").innerText = game.session_rush_count;
+        }
+
+        function renderHistoryTable(historyData) {
+            historyTbody.innerHTML = "";
+            if (historyData.length === 0) { historyTbody.innerHTML = `<tr><td colspan="4" class="empty-row">- 無紀錄 -</td></tr>`; return; }
+            historyData.forEach((record, index) => {
+                const tr = document.createElement("tr");
+                let label = index === 0 ? "前回" : index === 1 ? "前々回" : `${index + 1}回前`;
+                tr.innerHTML = `<td>${label}</td><td class="hit-spins">${record.spins}</td><td class="hit-rush">${record.rush}</td><td class="hit-payout">${record.payout}</td>`;
+                historyTbody.appendChild(tr);
+            });
+        }
+
+        async function startPlay() {
+            if (isPlaying) return;
+            isPlaying = true; btnPlay.disabled = true;
+            addLog("\n=== eシャングリラ・フロンティア 稼働開始！ ===", "color-hit");
+            while (isPlaying) {
+                let ended = await game.play_normal(); updateUI();
+                if (game.session_spins % 100 === 0 && game.state === "NORMAL") await sleep(10);
+                if (ended) { isPlaying = false; break; }
+            }
+            btnPlay.disabled = false; btnPlay.innerText = "▶️ プレイ続行";
+        }
+    </script>
+    <script src="hall-shared.js"></script>
+    <script src="plugin.js"></script>
+</body>
+</html>

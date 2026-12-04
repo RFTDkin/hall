@@ -1026,6 +1026,24 @@
             <div class="progress-text" id="assaultlily-prog">待機中...</div>
         </div>
 
+        <div class="machine-card" id="card-shangrila" style="border-top: 5px solid #00e5ff;">
+            <h3 class="machine-title">eシャングリラ・フロンティア</h3>
+            <div class="stat-row"><span class="stat-label">平均初当り回転:</span><span class="stat-value val-spins" id="shangrila-spins">---</span></div>
+            <div class="stat-row"><span class="stat-label">平均獲得出玉:</span><span class="stat-value val-payout" id="shangrila-payout">---</span></div>
+            <div class="stat-row"><span class="stat-label">最大一撃出玉:</span><span class="stat-value val-max" id="shangrila-max">---</span></div>
+            <div class="stat-row"><span class="stat-label">プレイヤー累計収支:</span><span class="stat-value val-profit" id="shangrila-profit">---</span></div>
+            <div class="progress-text" id="shangrila-prog">待機中...</div>
+        </div>
+
+        <div class="machine-card" id="card-jigoku7500" style="border-top: 5px solid #ff1744;">
+            <h3 class="machine-title">e地獄少女7500Ver</h3>
+            <div class="stat-row"><span class="stat-label">平均初当り回転:</span><span class="stat-value val-spins" id="jigoku7500-spins">---</span></div>
+            <div class="stat-row"><span class="stat-label">平均獲得出玉:</span><span class="stat-value val-payout" id="jigoku7500-payout">---</span></div>
+            <div class="stat-row"><span class="stat-label">最大一撃出玉:</span><span class="stat-value val-max" id="jigoku7500-max">---</span></div>
+            <div class="stat-row"><span class="stat-label">プレイヤー累計収支:</span><span class="stat-value val-profit" id="jigoku7500-profit">---</span></div>
+            <div class="progress-text" id="jigoku7500-prog">待機中...</div>
+        </div>
+
     </div>
 
     <script>
@@ -4883,6 +4901,113 @@
             return { spins, payout };
         }
 
+        function simShangrila() {
+            let spins = 0, payout = 0;
+            const pTotal = 1 / 349.9;
+            const pLt = 1 / 98.5;
+
+            function runBoost() {
+                let active = true;
+                while (active && payout < 95000) {
+                    const r = Math.random();
+                    if (r < 0.50) {
+                        payout += 1500;
+                        active = false;
+                    } else if (r < 0.84) {
+                        payout += 3000;
+                        active = false;
+                    } else {
+                        payout += Math.random() < 0.50 ? 3000 : 4500;
+                    }
+                }
+            }
+
+            function runLT() {
+                let active = true;
+                while (active && payout < 95000) {
+                    let hit = false;
+                    for (let i = 1; i <= 134; i++) {
+                        if (Math.random() < pLt) {
+                            hit = true;
+                            const r = Math.random();
+                            if (r < 0.02) {
+                                payout += 4500;
+                                runBoost();
+                            } else if (r < 0.50) {
+                                payout += 4500;
+                            } else {
+                                payout += 1500;
+                            }
+                            break;
+                        }
+                    }
+                    if (!hit) active = false;
+                }
+            }
+
+            while (true) {
+                spins++;
+                if (Math.random() < pTotal) {
+                    const isZugara = Math.random() < (349.9 / 399.9);
+                    if (isZugara) {
+                        payout += 1500;
+                        if (Math.random() < (53 / 99)) runLT();
+                    } else {
+                        payout += 300;
+                        if (Math.random() < 0.08) runLT();
+                    }
+                    break;
+                }
+            }
+            return { spins, payout };
+        }
+
+        function simJigoku7500() {
+            let spins = 0, payout = 0;
+            const pTotal = 1 / 349;
+
+            function runRush() {
+                let state = "GOKU";
+                while (state !== "NORMAL" && payout < 95000) {
+                    if (state === "GOKU") {
+                        payout += 1500;
+                        if (Math.random() >= 0.77) state = "CHALLENGE";
+                    } else if (state === "CHALLENGE") {
+                        let hit = false;
+                        for (let j = 1; j <= 4; j++) {
+                            if (Math.random() < 1 / 6) {
+                                hit = true;
+                                if (Math.random() < 0.50) {
+                                    payout += 3000;
+                                    state = "GOKU";
+                                } else {
+                                    payout += 1500;
+                                    state = "CHALLENGE";
+                                }
+                                break;
+                            }
+                        }
+                        if (!hit) state = "NORMAL";
+                    }
+                }
+            }
+
+            while (true) {
+                spins++;
+                if (Math.random() < pTotal) {
+                    // 1/349のうち、1/1871.5(約18.65%)が7500個大当り(三関突破・直撃・チャージ昇格)、残り(1/429・約81.35%)が300個チャージ
+                    if (Math.random() < (349 / 1871.5)) {
+                        payout += 7500;
+                        if (Math.random() < 0.52) runRush();
+                    } else {
+                        payout += 300;
+                    }
+                    break;
+                }
+            }
+            return { spins, payout };
+        }
+
         async function runMachineSim(idPrefix, simFunc, spinCost, iterations) {
             const card = document.getElementById(`card-${idPrefix}`);
             const elSpins = document.getElementById(`${idPrefix}-spins`);
@@ -5045,6 +5170,8 @@
             await runMachineSim('granbelm', simGranbelm, 1000 / 17, iterations);
             await runMachineSim('juou', simJuou, 1000 / 26, iterations);
             await runMachineSim('assaultlily', simAssaultLily, 1000 / 17, iterations);
+            await runMachineSim('shangrila', simShangrila, 1000 / 17, iterations);
+            await runMachineSim('jigoku7500', simJigoku7500, 1000 / 33, iterations);
 
             // 🌟 跑完之後，根據解鎖狀態更新按鈕文字 🌟
             btns.forEach(btn => btn.disabled = false);

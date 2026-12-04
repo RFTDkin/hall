@@ -506,6 +506,7 @@ document.addEventListener("DOMContentLoaded", () => {
         else if (pageText.includes("一騎当千")) spinCost = 1000 / 30;
         else if (pageText.includes("プリンセスプリンシパル")) spinCost = 1000 / 16;
         else if (pageText.includes("獣王")) spinCost = 1000 / 26;
+        else if (pageText.includes("地獄少女")) spinCost = 1000 / 33;
 
         // 🌟 生成排行榜與實時數據同步 🌟
         let currentMachineRankings = [];
