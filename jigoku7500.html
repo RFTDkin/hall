@@ -110,11 +110,11 @@
                 // 上記すべての7500個大当り合算 = 1/1871.5、非昇格チャージ = 1/429 (総計 1/349)
                 if (Math.random() < 1 / 49) {
                     addLog(`\n[${this.session_spins} 回轉] 🏮 【第1関門】きくりチャレンジ発生！！ (1/49)`, "color-stage1");
-                    await sleep(800);
+                    await sleep(400);
 
                     if (Math.random() < 0.50) {
                         addLog(`   ⚡ 【第2関門】S入球突破！！ (1/2) → 地獄ジャッジ発展！！`, "color-stage2");
-                        await sleep(800);
+                        await sleep(400);
 
                         // 1/49 × 1/2 × (1/21.5) ≒ 1/2107 を三関突破枠に設定
                         if (Math.random() < 1 / 21.5) {
@@ -145,7 +145,7 @@
                         // 地獄チャージ昇格 または BIGスタート図柄直撃 -> どちらも7500個＋運命の分岐(52%)へ！
                         if (Math.random() < 0.65) {
                             addLog(`\n[${this.session_spins} 回轉] ⚡ 地獄チャージ停止から昇格演出成功！！`, "color-stage2");
-                            await sleep(800);
+                            await sleep(400);
                             await this.handle7500Hit("地獄チャージ昇格7500");
                         } else {
                             await this.handle7500Hit("BIGスタート図柄直撃7500");
