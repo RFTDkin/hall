@@ -1,0 +1,244 @@
+第一步：建立新專案與轉移帳號／舊庫（開波準備）
+建立新 Firebase 專案（p-hall-v5）：
+
+開通新 Gmail 嘅 Google Cloud 90 日免費試用（揀返信用卡發卡地區），升級 p-hall-v5 為 Blaze 方案，設定預算警報（アラートのみ）。
+
+開通 Authentication（啟用「メール / パスワード」）同 Realtime Database（地區揀 asia-southeast1 新加坡）。
+
+
+２．轉移玩家帳號密碼（終端機執行）：
+# 1. 從 Season 2 舊場匯出帳號
+firebase auth:export users_s2.json --project p-hall-v4
+
+# 2. 匯入去 Season 3 新場（帶入 SCRYPT 雜湊參數先可以正常登入）
+firebase auth:import users_s2.json --project p-hall-v5 \
+  --hash-algo=SCRYPT \
+  --hash-key=【喺 p-hall-v4 Authentication -> ⋮ -> パスワードハッシュパラメータ 複製】 \
+  --salt-separator=Bw== \
+  --rounds=8 \
+  --mem-cost=14
+
+
+３．匯出並匯入資料庫 JSON：
+
+去舊場 p-hall-v4 Realtime Database ➔ 右上角 ⋮ ➔ 「JSON をエクスポート」，下載成 season2_backup.json（呢個檔一陣間要用）。
+
+去新場 p-hall-v5 Realtime Database ➔ 右上角 ⋮ ➔ 「JSON をインポート」，將 season2_backup.json 匯入去（咁樣會自動帶埋 season_1 殿堂資料同所有玩家 is_vip 權限過嚟）。
+
+４．貼上最新 Database Rules：
+
+喺 p-hall-v5 Realtime Database ➔ 「ルール」，貼上我哋啱啱修正好（包含 hall_of_fame 寫入權限、無 last_sync 卡死問題）嗰份完整 Rules 並按 「公開」。
+
+５．更新前端 hall-shared.js：
+
+將 p-hall-v5 嘅 firebaseConfig（記得要有 databaseURL）貼入 hall-shared.js 並 git push 上線。
+
+第二步：一鍵抽取 Season 2 殿堂數據 ＋ 全服重置為 $50,000
+打開已經連上新場 p-hall-v5 嘅大廳網頁（index.html），登入管理員帳號。
+
+按 F12 打開 Console，貼上並執行下面呢段完整腳本，彈出檔案視窗時揀返第一步下載嘅 season2_backup.json：
+
+(註：腳本入面預留咗 CHEATER_BLACKLIST 陣列，如果 Season 2 完結時有外掛仔想剔除，只要喺執行前填佢個名入去就唔會計入任何榜單。)
+
+(function archiveSeason2AndResetToSeason3() {
+    if (!auth.currentUser || auth.currentUser.uid !== 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1') {
+        alert("❌ 請先登入管理員帳號！");
+        return;
+    }
+
+    // 🛡️ 如 Season 2 有外掛玩家需排除出榜單，可填寫其 username（例如：["Cheater1", "Cheater2"]）
+    const CHEATER_BLACKLIST = [];
+
+    // 🏆 全部可透過遊玩獲得嘅稱號（排除：天上天下、破産王、VIP）
+    // ※ 如果你喺 Season 2 期間有新增過新稱號欄位，記得將欄位名加埋入呢個陣列！
+    const EARNABLE_TITLES = [
+        'has_completed',        // 🌈 コンプリート
+        'title_hell',           // 怨 単発地獄
+        'title_godpull',        // ✨ 神の引き
+        'title_runthrough',     // ⚡ 駆け抜け王
+        'title_bl_legend',      // ⚽ 俺、はストライカーだ！
+        'title_egoist',         // 🧩 エゴイスト
+        'title_ghoul_legend',   // 🩸 僕は、喰種だ
+        'title_ghoul_charge',   // 🥀 何もできないのは、もう嫌なんだ
+        'title_lycoris_legend', // 💩 ホットでプレミアムうんこ
+        'title_mushoku_legend', // 🪄 ロキシーのパンツ御神体
+        'title_sao_hero',       // 🌹 ぼくの英雄
+        'title_sao_staycool'    // ⚔️ STAY COOL
+    ];
+
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+
+    input.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        try {
+            console.log("⏳ 正在解析 Season 2 資料庫 JSON...");
+            const oldDb = JSON.parse(await file.text());
+            const oldUsers = oldDb.users || {};
+            const oldHamari = (oldDb.server_records && oldDb.server_records.max_hamari) || null;
+
+            const INITIAL_BALANCE = 50000;
+            let totalParlorProfit = 0;
+            const validUserList = [];
+            const allTitlesPlayers = [];
+
+            for (const uid in oldUsers) {
+                const u = oldUsers[uid];
+                const bal = Math.round(u.balance || 0);
+                const uname = u.username || "Unknown";
+
+                // 1. 累加 Season 2 店舗総収支（起始 $50,000 - 玩家最終餘額）
+                totalParlorProfit += (INITIAL_BALANCE - bal);
+
+                // 跳過黑名單外掛仔
+                if (CHEATER_BLACKLIST.includes(uname)) continue;
+
+                validUserList.push({ uid, username: uname, balance: bal });
+
+                // 2. 檢查係咪齊晒全部一般／傳說稱號（唔包天上天下、破産王）
+                const normalized = {
+                    ...u,
+                    title_hell: Boolean(u.title_hell) || (u.single_hell_count || 0) >= 10,
+                    title_runthrough: Boolean(u.title_runthrough) || (u.runthrough_count || 0) >= 7
+                };
+                const hasAllTitles = EARNABLE_TITLES.every(key => normalized[key] === true);
+                if (hasAllTitles) {
+                    allTitlesPlayers.push({ uid, username: uname });
+                }
+            }
+
+            // 3. 抽出 Season 2 富豪 TOP 3 ＆ 貧民 ワースト 3
+            const top3Rich = validUserList
+                .filter(u => u.balance >= 0)
+                .sort((a, b) => b.balance - a.balance)
+                .slice(0, 3);
+
+            const top3Poor = validUserList
+                .filter(u => u.balance < 0)
+                .sort((a, b) => a.balance - b.balance)
+                .slice(0, 3);
+
+            // 4. 配對 Season 2 最大ハマリ紀錄
+            let hamariRecord = null;
+            if (oldHamari && oldHamari.spins > 0) {
+                const matchedUser = validUserList.find(u => u.username === oldHamari.user);
+                hamariRecord = {
+                    uid: matchedUser ? matchedUser.uid : null,
+                    user: oldHamari.user || "Unknown",
+                    spins: oldHamari.spins,
+                    machine: oldHamari.machine || "Unknown",
+                    date: oldHamari.date || ""
+                };
+            }
+
+            const season2Payload = {
+                title: "シーズン2",
+                archived_at: Date.now(),
+                total_parlor_profit: Math.round(totalParlorProfit),
+                max_hamari: hamariRecord,
+                all_titles_players: allTitlesPlayers,
+                rich: top3Rich,
+                poor: top3Poor
+            };
+
+            console.log("📦 準備寫入 Season 2 殿堂資料:", season2Payload);
+            if (!confirm(`確認寫入 Season 2 殿堂榜並重置全服為 Season 3？\n\n・店舗総収支：${season2Payload.total_parlor_profit.toLocaleString()} 円\n・最大ハマリ：${hamariRecord ? `${hamariRecord.spins}回転 (${hamariRecord.user})` : '無'}\n・全稱號達成者：${allTitlesPlayers.length} 名`)) {
+                return;
+            }
+
+            // 5. 寫入 server_records/hall_of_fame/season_2（唔會覆蓋 season_1）
+            await db.ref('server_records/hall_of_fame/season_2').set(season2Payload);
+            console.log("✅ Season 2 殿堂榜寫入成功！");
+
+            // 6. 清空舊機台排行榜與最高紀錄
+            await db.ref('machine_rankings').remove();
+            await db.ref('server_records/max_hamari').remove();
+            await db.ref('server_records/daily_best').remove();
+            await db.ref('server_records/hall_summary').remove();
+            const logSnap = await db.ref('server_records/daily_bests_log').once('value');
+            const logs = logSnap.val() || {};
+            for (const dateKey in logs) {
+                await db.ref(`server_records/daily_bests_log/${dateKey}`).remove();
+            }
+            console.log("✅ 已清空所有機台排行榜與舊紀錄！");
+
+            // 7. 批量將新場所有玩家重置為 $50,000 與清空稱號（保留 username 與 is_vip）
+            const currentUsersSnap = await db.ref('users').once('value');
+            const currentUsers = currentUsersSnap.val() || {};
+            const updates = {};
+
+            for (const uid in currentUsers) {
+                const u = currentUsers[uid];
+                updates[`users/${uid}/balance`] = 50000;
+                updates[`users/${uid}/daily_profit`] = 0;
+                updates[`users/${uid}/daily_spins`] = 0;
+                updates[`users/${uid}/last_date`] = "";
+                updates[`users/${uid}/has_completed`] = false;
+                updates[`users/${uid}/single_hell_count`] = 0;
+                updates[`users/${uid}/runthrough_count`] = 0;
+                updates[`users/${uid}/equipped_title`] = "auto";
+
+                for (const key in u) {
+                    if (key.startsWith('title_')) {
+                        updates[`users/${uid}/${key}`] = false;
+                    }
+                }
+            }
+
+            await db.ref().update(updates);
+            alert(`🎉 Season 2 封存及 Season 3 全服重置（共 ${Object.keys(currentUsers).length} 人）全部完成！`);
+            location.reload();
+        } catch (err) {
+            console.error(err);
+            alert("❌ 執行失敗：" + err.message);
+        }
+    };
+
+    input.click();
+})();
+
+第三步：喺 index.html 加入「🏆 シーズン2」切換按鈕
+做完第二步之後，打開 index.html 做兩處小修改，等玩家可以自由切換睇 シーズン1 同 シーズン2：
+
+1. 喺 #hof-season-tabs 加多粒「🏆 シーズン2」按鈕
+搵到 id="hof-season-tabs" 嗰段 HTML，改成下面咁（預設高亮最新嘅 シーズン2）：
+
+<div id="hof-season-tabs" style="display: flex; gap: 10px; flex-wrap: wrap;">
+    <button id="hof-tab-season_2" onclick="renderHallOfFameSeason('season_2')" style="background: #8e24aa; color: #fff; border: 1px solid #ce93d8; padding: 8px 18px; border-radius: 6px; font-weight: bold; cursor: pointer;">🏆 シーズン2</button>
+    <button id="hof-tab-season_1" onclick="renderHallOfFameSeason('season_1')" style="background: #21262d; color: #ccc; border: 1px solid #444; padding: 8px 18px; border-radius: 6px; font-weight: bold; cursor: pointer;">🏆 シーズン1</button>
+</div>
+
+2. 更新 openHallOfFame() 預設開 season_2，並加上按鈕亮燈切換
+將 openHallOfFame() 改為預設打開 'season_2'，並喺 renderHallOfFameSeason(seasonKey) 函數一開頭加幾行按鈕變色邏輯：
+
+function openHallOfFame() {
+            document.getElementById('hall-of-fame-modal').style.display = 'flex';
+            if (hallOfFameData) {
+                renderHallOfFameSeason('season_2');
+                return;
+            }
+            db.ref('server_records/hall_of_fame').once('value').then(snap => {
+                hallOfFameData = snap.val() || {};
+                renderHallOfFameSeason('season_2');
+            }).catch(err => {
+                console.error(err);
+                document.getElementById('hof-content').innerHTML = `<div style="color:#ff5252;">データの読み込みに失敗しました</div>`;
+            });
+        }
+
+並喺 renderHallOfFameSeason(seasonKey) 最頂端加入切換 Tab 顏色：
+
+function renderHallOfFameSeason(seasonKey) {
+            // 切換分頁按鈕高亮狀態
+            document.querySelectorAll('#hof-season-tabs button').forEach(btn => {
+                const isActive = btn.id === `hof-tab-${seasonKey}`;
+                btn.style.background = isActive ? '#8e24aa' : '#21262d';
+                btn.style.color = isActive ? '#fff' : '#ccc';
+                btn.style.borderColor = isActive ? '#ce93d8' : '#444';
+            });
+
+第四步：鎖死舊場 p-hall-v4
+推完 index.html 上 GitHub 並確認新場運作正常後，返去 p-hall-v4 嘅 Realtime Database ➔ 「ルール」 改成 ".read": false, ".write": false 並按 「公開」 封場，Season 3 就正式開始！
