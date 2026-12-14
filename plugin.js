@@ -579,28 +579,38 @@ document.addEventListener("DOMContentLoaded", () => {
             currentMachineRankings.forEach((rec, idx) => {
                 let rankText = (idx === 0) ? "🥇" : (idx === 1) ? "🥈" : (idx === 2) ? "🥉" : (idx + 1);
 
-                let hitUid = null;
-                let hitUserObj = { name: rec.user, has_completed: false };
-                for (let u in window.globalUsersData) {
-                    if (window.globalUsersData[u].username === rec.user) {
-                        hitUid = u;
-                        let data = window.globalUsersData[u];
-                        hitUserObj = {
-                            uid: u, name: data.username, balance: data.balance || 0,
-                            has_completed: data.has_completed || false, title_hell: data.title_hell || false,
-                            title_godpull: data.title_godpull || false, title_runthrough: data.title_runthrough || false,
-                            is_vip: data.is_vip || false, isSelf: (auth.currentUser && auth.currentUser.uid === u),
-                            // 👇 一次過補齊 5 個機種特效
-                            title_bl_legend: data.title_bl_legend || false,
-                            title_egoist: data.title_egoist || false,
-                            title_ghoul_legend: data.title_ghoul_legend || false,
-                            title_ghoul_charge: data.title_ghoul_charge || false,
-                            title_lycoris_legend: data.title_lycoris_legend || false,
-                            title_mushoku_legend: data.title_mushoku_legend || false,
-                            isSelf: (auth.currentUser && auth.currentUser.uid === u)
-                        };
-                        break;
+                let hitUid = (rec.uid && window.globalUsersData[rec.uid]) ? rec.uid : null;
+                if (!hitUid) {
+                    let bestBal = -Infinity;
+                    for (let u in window.globalUsersData) {
+                        if (window.globalUsersData[u].username === rec.user) {
+                            let bal = window.globalUsersData[u].balance ?? 0;
+                            if (bal > bestBal) {
+                                bestBal = bal;
+                                hitUid = u;
+                            }
+                        }
                     }
+                }
+
+                let hitUserObj = { name: rec.user, has_completed: false };
+                if (hitUid && window.globalUsersData[hitUid]) {
+                    let data = window.globalUsersData[hitUid];
+                    hitUserObj = {
+                        uid: hitUid, name: data.username, balance: data.balance || 0,
+                        has_completed: data.has_completed || false, title_hell: data.title_hell || false,
+                        title_godpull: data.title_godpull || false, title_runthrough: data.title_runthrough || false,
+                        is_vip: data.is_vip || false,
+                        title_bl_legend: data.title_bl_legend || false,
+                        title_egoist: data.title_egoist || false,
+                        title_ghoul_legend: data.title_ghoul_legend || false,
+                        title_ghoul_charge: data.title_ghoul_charge || false,
+                        title_lycoris_legend: data.title_lycoris_legend || false,
+                        title_mushoku_legend: data.title_mushoku_legend || false,
+                        title_sao_hero: data.title_sao_hero || false,
+                        title_sao_staycool: data.title_sao_staycool || false,
+                        isSelf: (auth.currentUser && auth.currentUser.uid === hitUid)
+                    };
                 }
 
                 let nameHtml = window.getPluginPlayerNameHtml(hitUserObj, hitUid === topUid, hitUid, false);
@@ -678,8 +688,21 @@ document.addEventListener("DOMContentLoaded", () => {
                     );
                 }
 
-                let uniqueNames = [...new Set(currentMachineRankings.map(r => r.user))];
-                uniqueNames.forEach(name => {
+                let uniqueUids = [...new Set(currentMachineRankings.map(r => r.uid).filter(Boolean))];
+                uniqueUids.forEach(targetUid => {
+                    if (!window.globalUsersData[targetUid]) {
+                        promises.push(
+                            db.ref('users/' + targetUid).once('value').then(snap => {
+                                if (snap.exists()) {
+                                    window.globalUsersData[targetUid] = snap.val();
+                                }
+                            })
+                        );
+                    }
+                });
+
+                let legacyNames = [...new Set(currentMachineRankings.filter(r => !r.uid).map(r => r.user))];
+                legacyNames.forEach(name => {
                     promises.push(
                         db.ref('users').orderByChild('username').equalTo(name).once('value').then(snap => {
                             if (snap.exists()) {
@@ -930,7 +953,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         const dateStr = `${todayDate.getMonth() + 1}/${todayDate.getDate()}`;
                         const dateKey = `${todayDate.getFullYear()}_${todayDate.getMonth() + 1}_${todayDate.getDate()}`;
 
-                        db.ref('machine_rankings/' + machineName).push({ user: currentUserName, payout: lastUI_payout, date: dateStr })
+                        db.ref('machine_rankings/' + machineName).push({ uid: uid, user: currentUserName, payout: lastUI_payout, date: dateStr })
                             .then(() => cleanupMachineRankings(machineName)); // 👈 追加清理呼叫
 
                         db.ref('server_records/daily_best').transaction((curr) => {
@@ -992,7 +1015,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     const dateStr = `${todayDate.getMonth() + 1}/${todayDate.getDate()}`;
                     const dateKey = `${todayDate.getFullYear()}_${todayDate.getMonth() + 1}_${todayDate.getDate()}`;
 
-                    db.ref('machine_rankings/' + machineName).push({ user: currentUserName, payout: new_payout, date: dateStr })
+                    db.ref('machine_rankings/' + machineName).push({ uid: uid, user: currentUserName, payout: new_payout, date: dateStr })
                         .then(() => cleanupMachineRankings(machineName)); // 👈 追加清理呼叫
 
                     db.ref('server_records/daily_best').transaction((curr) => {

@@ -1785,6 +1785,7 @@
                     let rec = rankingsData[machine][recordKey];
                     if (rec.date === dateStr && rec.payout >= 10000) {
                         todayHits.push({
+                            uid: rec.uid || null,
                             user: rec.user,
                             payout: rec.payout,
                             machine: machine
@@ -1799,35 +1800,49 @@
             let hitEl = document.getElementById("today-besthit");
             let top5El = document.getElementById("today-hit-top5");
 
-            const getHitUserObj = (userName) => {
-                for (let uid in usersData) {
-                    if (usersData[uid].username === userName) {
-                        return {
-                            uid: uid,
-                            name: usersData[uid].username,
-                            balance: usersData[uid].balance || 0,
-                            has_completed: usersData[uid].has_completed || false,
-                            title_hell: usersData[uid].title_hell || false,
-                            title_godpull: usersData[uid].title_godpull || false,
-                            title_runthrough: usersData[uid].title_runthrough || false,
-                            is_vip: usersData[uid].is_vip || false,
-                            title_bl_legend: usersData[uid].title_bl_legend || false,
-                            title_egoist: usersData[uid].title_egoist || false,
-                            title_ghoul_legend: usersData[uid].title_ghoul_legend || false,
-                            title_ghoul_charge: usersData[uid].title_ghoul_charge || false,
-                            title_lycoris_legend: usersData[uid].title_lycoris_legend || false,
-                            title_mushoku_legend: usersData[uid].title_mushoku_legend || false,
-                            equipped_title: usersData[uid].equipped_title || "auto",
-                            isSelf: (auth.currentUser && auth.currentUser.uid === uid)
-                        };
+            const getHitUserObj = (userName, targetUid = null) => {
+                let resolvedUid = (targetUid && usersData[targetUid]) ? targetUid : null;
+                if (!resolvedUid) {
+                    let bestBal = -Infinity;
+                    for (let uid in usersData) {
+                        if (usersData[uid].username === userName) {
+                            let bal = usersData[uid].balance ?? 0;
+                            if (bal > bestBal) {
+                                bestBal = bal;
+                                resolvedUid = uid;
+                            }
+                        }
                     }
+                }
+                if (resolvedUid && usersData[resolvedUid]) {
+                    let u = usersData[resolvedUid];
+                    return {
+                        uid: resolvedUid,
+                        name: u.username,
+                        balance: u.balance || 0,
+                        has_completed: u.has_completed || false,
+                        title_hell: u.title_hell || false,
+                        title_godpull: u.title_godpull || false,
+                        title_runthrough: u.title_runthrough || false,
+                        is_vip: u.is_vip || false,
+                        title_bl_legend: u.title_bl_legend || false,
+                        title_egoist: u.title_egoist || false,
+                        title_ghoul_legend: u.title_ghoul_legend || false,
+                        title_ghoul_charge: u.title_ghoul_charge || false,
+                        title_lycoris_legend: u.title_lycoris_legend || false,
+                        title_mushoku_legend: u.title_mushoku_legend || false,
+                        title_sao_hero: u.title_sao_hero || false,
+                        title_sao_staycool: u.title_sao_staycool || false,
+                        equipped_title: u.equipped_title || "auto",
+                        isSelf: (auth.currentUser && auth.currentUser.uid === resolvedUid)
+                    };
                 }
                 return { name: userName, has_completed: false };
             };
 
             if (top5Hits.length > 0) {
                 let bestHit = top5Hits[0];
-                let hitUserObj = getHitUserObj(bestHit.user);
+                let hitUserObj = getHitUserObj(bestHit.user, bestHit.uid);
                 let hitUid = hitUserObj.uid;
                 
                 let bestHitUserHtml = getPlayerNameHtml(hitUserObj, hitUid === topUid, hitUid, false, true);
@@ -1846,7 +1861,7 @@
                 
                 let top5Html = "";
                 top5Hits.forEach((hit, index) => {
-                    let uObj = getHitUserObj(hit.user);
+                    let uObj = getHitUserObj(hit.user, hit.uid);
                     let rankIcon = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"][index];
                     let uHtml = getPlayerNameHtml(uObj, uObj.uid === topUid, uObj.uid, false, true);
                     let cleanMach = hit.machine.replace(/【無料】/g, '').replace(/ \| パチンコシミュレーター/g, '').replace(/柏青哥模擬器 \(/g, '').replace(/\)/g, '').trim();
@@ -1875,30 +1890,41 @@
 
             let hamariEl = document.getElementById("max-hamari");
             if (maxHamariData && maxHamariData.spins > 0) {
-                let hamariUid = null;
-                let hamariUserObj = { name: maxHamariData.user, has_completed: false };
-                for (let uid in usersData) {
-                    if (usersData[uid].username === maxHamariData.user) {
-                        hamariUid = uid;
-                        hamariUserObj = {
-                            uid: uid,
-                            name: usersData[uid].username,
-                            balance: usersData[uid].balance || 0,
-                            has_completed: usersData[uid].has_completed || false,
-                            title_hell: usersData[uid].title_hell || false,
-                            title_godpull: usersData[uid].title_godpull || false,
-                            title_runthrough: usersData[uid].title_runthrough || false,
-                            is_vip: usersData[uid].is_vip || false,
-                            title_bl_legend: usersData[uid].title_bl_legend || false,
-                            title_egoist: usersData[uid].title_egoist || false,
-                            title_ghoul_legend: usersData[uid].title_ghoul_legend || false,
-                            title_ghoul_charge: usersData[uid].title_ghoul_charge || false,
-                            title_lycoris_legend: usersData[uid].title_lycoris_legend || false,
-                            title_mushoku_legend: usersData[uid].title_mushoku_legend || false,
-                            isSelf: (auth.currentUser && auth.currentUser.uid === uid)
-                        };
-                        break;
+                let hamariUid = (maxHamariData.uid && usersData[maxHamariData.uid]) ? maxHamariData.uid : null;
+                if (!hamariUid) {
+                    let bestBal = -Infinity;
+                    for (let uid in usersData) {
+                        if (usersData[uid].username === maxHamariData.user) {
+                            let bal = usersData[uid].balance ?? 0;
+                            if (bal > bestBal) {
+                                bestBal = bal;
+                                hamariUid = uid;
+                            }
+                        }
                     }
+                }
+                let hamariUserObj = { name: maxHamariData.user, has_completed: false };
+                if (hamariUid && usersData[hamariUid]) {
+                    let hu = usersData[hamariUid];
+                    hamariUserObj = {
+                        uid: hamariUid,
+                        name: hu.username,
+                        balance: hu.balance || 0,
+                        has_completed: hu.has_completed || false,
+                        title_hell: hu.title_hell || false,
+                        title_godpull: hu.title_godpull || false,
+                        title_runthrough: hu.title_runthrough || false,
+                        is_vip: hu.is_vip || false,
+                        title_bl_legend: hu.title_bl_legend || false,
+                        title_egoist: hu.title_egoist || false,
+                        title_ghoul_legend: hu.title_ghoul_legend || false,
+                        title_ghoul_charge: hu.title_ghoul_charge || false,
+                        title_lycoris_legend: hu.title_lycoris_legend || false,
+                        title_mushoku_legend: hu.title_mushoku_legend || false,
+                        title_sao_hero: hu.title_sao_hero || false,
+                        title_sao_staycool: hu.title_sao_staycool || false,
+                        isSelf: (auth.currentUser && auth.currentUser.uid === hamariUid)
+                    };
                 }
                 
                 let hamariUserHtml = getPlayerNameHtml(hamariUserObj, hamariUid === topUid, hamariUid, false, true);

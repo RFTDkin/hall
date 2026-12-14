@@ -80,20 +80,35 @@
                     submitBtn.disabled = false; submitBtn.innerText = "登録する"; // 🟢 恢復按鈕
                     return alert("プレイヤー名を入力してください！");
                 }
-                
-                auth.createUserWithEmailAndPassword(dummyEmail, password)
+
+                db.ref('users').once('value').then((snap) => {
+                    const existingUsers = snap.val() || {};
+                    const normalizedNew = username.toLowerCase();
+                    const isDuplicate = Object.values(existingUsers).some(
+                        u => u && u.username && u.username.trim().toLowerCase() === normalizedNew
+                    );
+
+                    if (isDuplicate) {
+                        submitBtn.disabled = false;
+                        submitBtn.innerText = "登録する";
+                        alert("このプレイヤー名はすでに使用されています。別の名前を入力してください！");
+                        return null;
+                    }
+
+                    return auth.createUserWithEmailAndPassword(dummyEmail, password);
+                })
                     .then((userCredential) => {
+                        if (!userCredential) return null;
                         return db.ref('users/' + userCredential.user.uid).set({
                             username: username,
                             balance: 50000,
                             daily_spins: 0,
                             daily_profit: 0,
                             last_date: new Date().toDateString()
+                        }).then(() => {
+                            alert("登録完了！50,000円をプレゼントしました！");
+                            window.location.href = "index.html";
                         });
-                    })
-                    .then(() => {
-                        alert("登録完了！50,000円をプレゼントしました！");
-                        window.location.href = "index.html";
                     })
                     .catch((error) => {
                         // 🟢 2. 發生錯誤時，恢復按鈕等佢可以再試
