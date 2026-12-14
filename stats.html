@@ -1232,7 +1232,8 @@
             let spins = 0, payout = 0;
             while (true) {
                 spins++;
-                if (Math.random() < 1 / 120.1) {
+                let r_main = Math.random();
+                if (r_main < 1 / 120.1) {
                     let r = Math.random();
                     if (r < 0.01) { payout += 700; runBLLightRush(); }
                     else if (r < 0.06) { payout += 140; runBLLightRush(); }
@@ -1240,28 +1241,35 @@
                         payout += 210;
                         while (true) {
                             if (payout >= 95000) break;
-                            if (Math.random() < 1 / 39.1) {
+                            let cr = Math.random();
+                            if (cr < (1 / 31) * 0.7892) {
                                 payout += getBLLightRushPayout();
                                 runBLLightRush();
                                 break;
-                            } else if (Math.random() < 1 / 55) { break; }
+                            } else if (cr >= (1 / 31) && cr < (1 / 31) + (1 / 55)) {
+                                break;
+                            }
                         }
                     }
+                    break;
+                } else if (r_main < (1 / 120.1) + (1 / 594)) {
+                    payout += 140;
                     break;
                 }
             }
             function runBLLightRush() {
                 while (true) {
                     if (payout >= 95000) break;
-                    if (Math.random() < 1 / 39.1) { payout += getBLLightRushPayout(); }
-                    else if (Math.random() < 1 / 100) { break; }
+                    let rr = Math.random();
+                    if (rr < (1 / 31) * 0.7892) { payout += getBLLightRushPayout(); }
+                    else if (rr >= (1 / 31) && rr < (1 / 31) + (1 / 100)) { break; }
                 }
             }
             function getBLLightRushPayout() {
                 let total = 0, loop = true;
                 while (loop) {
                     let r = Math.random();
-                    if (r < 0.01) total += 2240;
+                    if (r < 0.01) total += 2800;
                     else if (r < 0.13) { total += 1680; loop = false; }
                     else if (r < 0.50) { total += 1120; loop = false; }
                     else { total += 560; loop = false; }
