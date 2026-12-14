@@ -4920,7 +4920,8 @@
 
         function simShangrila() {
             let spins = 0, payout = 0;
-            const pTotal = 1 / 349.9;
+            const pZugara = 1 / 399.9;
+            const pCharge = 1 / 2712;
             const pLt = 1 / 98.5;
 
             function runBoost() {
@@ -4964,15 +4965,14 @@
 
             while (true) {
                 spins++;
-                if (Math.random() < pTotal) {
-                    const isZugara = Math.random() < (349.9 / 399.9);
-                    if (isZugara) {
-                        payout += 1500;
-                        if (Math.random() < (53 / 99)) runLT();
-                    } else {
-                        payout += 300;
-                        if (Math.random() < 0.08) runLT();
-                    }
+                const roll = Math.random();
+                if (roll < pZugara) {
+                    payout += 1500;
+                    if (Math.random() < (53 / 99)) runLT();
+                    break;
+                } else if (roll < pZugara + pCharge) {
+                    payout += 300;
+                    if (Math.random() < 0.06) runLT();
                     break;
                 }
             }

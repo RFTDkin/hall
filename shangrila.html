@@ -123,38 +123,40 @@
                 this.session_spins += 1;
                 if (this.session_spins % 100 === 0) addLog(`現在回轉数: ${this.session_spins}`, "color-normal");
 
-                // 通常時合算 約1/349.9 (図柄揃い 1/399.9 + 2Rエナジーチャージ 約1/2798.5)
-                if (Math.random() < 1 / 349.9) {
-                    const isZugara = Math.random() < (349.9 / 399.9);
-                    this.session_rush_count = 1;
+                // 通常時: 図柄揃い 1/399.9 + 2Rエナジーチャージ 1/2712 (合算 約1/348.5)
+                const pZugara = 1 / 399.9;
+                const pCharge = 1 / 2712;
+                const roll = Math.random();
 
-                    if (isZugara) {
-                        this.session_payout += 1500;
-                        // 図柄揃い内訳: LT突入 53/99 (約53.54%), 時短なし 46/99 (約46.46%)
-                        if (Math.random() < (53 / 99)) {
-                            addLog(`\n[${this.session_spins} 回轉] 🌈 7図柄揃い / 演出成功！ SHANGRI-LA FRONTIER BONUS！！ (1500玉)`, "color-hit");
-                            this.state = "LT";
-                            addLog("⚔️ 神ゲー SHANGRI-LA FRONTIER (ST134回転・LT発動) 突入！！", "color-lt");
-                            updateUI(); await sleep(1000);
-                            await this.play_lt();
-                        } else {
-                            addLog(`\n[${this.session_spins} 回轉] 🎯 ログインチャレンジBONUS... (10R・1500玉)`, "color-hit");
-                            addLog("💀 演出失敗... 時短なし通常へ戻る", "color-fall");
-                            updateUI(); this.record_history();
-                        }
+                if (roll < pZugara) {
+                    this.session_rush_count = 1;
+                    this.session_payout += 1500;
+                    // 図柄揃い内訳: LT突入 53/99 (約53.54%), 時短なし 46/99 (約46.46%)
+                    if (Math.random() < (53 / 99)) {
+                        addLog(`\n[${this.session_spins} 回轉] 🌈 7図柄揃い / 演出成功！ SHANGRI-LA FRONTIER BONUS！！ (1500玉)`, "color-hit");
+                        this.state = "LT";
+                        addLog("⚔️ 神ゲー SHANGRI-LA FRONTIER (ST134回転・LT発動) 突入！！", "color-lt");
+                        updateUI(); await sleep(1000);
+                        await this.play_lt();
                     } else {
-                        // 2R エナジーチャージ (300玉) -> 全体大当りの1%分(チャージ内の約8%)でLT昇格
-                        this.session_payout += 300;
-                        if (Math.random() < 0.08) {
-                            addLog(`\n[${this.session_spins} 回轉] ⚡ エナジーチャージ (300玉) からLT昇格発生！！ (1%枠)`, "color-hit");
-                            this.state = "LT";
-                            addLog("⚔️ 神ゲー SHANGRI-LA FRONTIER (ST134回転・LT発動) 突入！！", "color-lt");
-                            updateUI(); await sleep(1000);
-                            await this.play_lt();
-                        } else {
-                            addLog(`\n[${this.session_spins} 回轉] ⚡ エナジーチャージ (2R・300玉) → 通常へ戻る`, "color-fall");
-                            updateUI(); this.record_history();
-                        }
+                        addLog(`\n[${this.session_spins} 回轉] 🎯 ログインチャレンジBONUS... (10R・1500玉)`, "color-hit");
+                        addLog("💀 演出失敗... 時短なし通常へ戻る", "color-fall");
+                        updateUI(); this.record_history();
+                    }
+                    return true;
+                } else if (roll < pZugara + pCharge) {
+                    // 2R エナジーチャージ (1/2712・300玉) -> 6%でLT昇格
+                    this.session_rush_count = 1;
+                    this.session_payout += 300;
+                    if (Math.random() < 0.06) {
+                        addLog(`\n[${this.session_spins} 回轉] ⚡ エナジーチャージ (300玉) からLT昇格発生！！ (6%突破)`, "color-hit");
+                        this.state = "LT";
+                        addLog("⚔️ 神ゲー SHANGRI-LA FRONTIER (ST134回転・LT発動) 突入！！", "color-lt");
+                        updateUI(); await sleep(1000);
+                        await this.play_lt();
+                    } else {
+                        addLog(`\n[${this.session_spins} 回轉] ⚡ エナジーチャージ (2R・300玉) → 通常へ戻る`, "color-fall");
+                        updateUI(); this.record_history();
                     }
                     return true;
                 }
