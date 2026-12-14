@@ -776,7 +776,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 // 執行刪除：唔喺保留名單入面嘅舊垃圾，全部清走
                 records.forEach(rec => {
                     if (!keysToKeep.has(rec.key)) {
-                        ref.child(rec.key).remove();
+                        ref.child(rec.key).remove().catch(() => {});
                     }
                 });
             });
@@ -930,7 +930,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     db.ref('server_records/max_hamari').transaction((currentData) => {
                         if (currentData === null || new_spins > currentData.spins) {
-                            return { user: currentUserName, spins: new_spins, machine: machineName, date: dateStr };
+                            return { uid: uid, user: currentUserName, spins: new_spins, machine: machineName, date: dateStr };
                         }
                         return;
                     });

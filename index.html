@@ -1431,6 +1431,18 @@
             <div class="play-btn">▶️ 遊技開始 (PLAY)</div>
         </a>
 
+        <a href="sao_pb.html" class="machine-card" style="border-color: #00e5ff;">
+            <div>
+                <h3 class="machine-title" style="color: #00e5ff;">eソードアート・オンライン ファントム・バレット</h3>
+                <div class="machine-spec">
+                    大当り確率: 約1/229〜1/189 (設定1〜6)<br>
+                    LT突入率: 約50.0%〜57.5% ｜ 継続率: 約70% / 上位約80%<br>
+                    <span style="color:#ffea00;">弾丸3発バトル×3段階特化ZONE「Phantom BREAK」搭載!!</span>
+                </div>
+            </div>
+            <div class="play-btn">▶️ 遊技開始 (PLAY)</div>
+        </a>
+
         <a href="stats.html" class="machine-card card-stats">
             <div>
                 <h3 class="machine-title">📊 総合収支シミュレーション</h3>
@@ -1892,12 +1904,18 @@
             if (maxHamariData && maxHamariData.spins > 0) {
                 let hamariUid = (maxHamariData.uid && usersData[maxHamariData.uid]) ? maxHamariData.uid : null;
                 if (!hamariUid) {
-                    let bestBal = -Infinity;
+                    let bestScore = -Infinity;
                     for (let uid in usersData) {
                         if (usersData[uid].username === maxHamariData.user) {
-                            let bal = usersData[uid].balance ?? 0;
-                            if (bal > bestBal) {
-                                bestBal = bal;
+                            let u = usersData[uid];
+                            // 有稱號或有遊玩紀錄（単発地獄/駆け抜け計數）嘅帳號優先級遠高於初始5萬蚊空殼分身
+                            let score = (u.has_completed ? 100000000 : 0)
+                                    + ((u.single_hell_count || 0) * 1000000)
+                                    + ((u.runthrough_count || 0) * 1000000)
+                                    + (u.is_vip ? 50000000 : 0)
+                                    + Math.abs((u.balance ?? 50000) - 50000);
+                            if (score > bestScore) {
+                                bestScore = score;
                                 hamariUid = uid;
                             }
                         }
@@ -2053,8 +2071,10 @@
             };
 
             let isRank1 = false;
-            let richUsers = Object.values(usersData).filter(x => (x.balance || 0) >= 0).sort((a,b) => (b.balance || 0) - (a.balance || 0));
-            if(richUsers.length > 0 && richUsers[0].username === u.username) isRank1 = true;
+            let richEntries = Object.entries(usersData)
+                .filter(([_, x]) => (x.balance || 0) >= 0)
+                .sort((a, b) => (b[1].balance || 0) - (a[1].balance || 0));
+            if (richEntries.length > 0 && richEntries[0][0] === currentOpenProfileUid) isRank1 = true;
 
             let nameHtml = getPlayerNameHtml(mockUserObj, isRank1, currentOpenProfileUid, true);
             let nameEl = document.getElementById('modal-name');

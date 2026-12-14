@@ -1053,6 +1053,59 @@
             <div class="progress-text" id="jigoku7500-prog">待機中...</div>
         </div>
 
+        <div class="machine-card" id="card-sao_pb" style="border-top: 5px solid #00e5ff;">
+            <h3 class="machine-title">eSAO ファントム・バレット (設定1〜6)</h3>
+            <table style="width:100%; border-collapse:collapse; font-size:0.85em; text-align:right; margin-top:8px;">
+                <thead>
+                    <tr style="color:#8b949e; border-bottom:1px solid #30363d;">
+                        <th style="text-align:left; padding:5px 2px;">設定</th>
+                        <th style="padding:5px 2px;">平均回転</th>
+                        <th style="padding:5px 2px;">平均出玉</th>
+                        <th style="padding:5px 2px;">最大一撃</th>
+                        <th style="padding:5px 2px;">累計収支</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="border-bottom:1px solid #21262d;">
+                        <td style="text-align:left; padding:7px 2px; font-weight:bold; color:#4fc3f7;">設定1</td>
+                        <td class="stat-value val-spins" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_1-spins">---</td>
+                        <td class="stat-value val-payout" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_1-payout">---</td>
+                        <td class="stat-value val-max" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_1-max">---</td>
+                        <td class="stat-value val-profit" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_1-profit">---</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #21262d;">
+                        <td style="text-align:left; padding:7px 2px; font-weight:bold; color:#4fc3f7;">設定2</td>
+                        <td class="stat-value val-spins" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_2-spins">---</td>
+                        <td class="stat-value val-payout" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_2-payout">---</td>
+                        <td class="stat-value val-max" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_2-max">---</td>
+                        <td class="stat-value val-profit" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_2-profit">---</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #21262d;">
+                        <td style="text-align:left; padding:7px 2px; font-weight:bold; color:#ffca28;">設定4</td>
+                        <td class="stat-value val-spins" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_4-spins">---</td>
+                        <td class="stat-value val-payout" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_4-payout">---</td>
+                        <td class="stat-value val-max" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_4-max">---</td>
+                        <td class="stat-value val-profit" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_4-profit">---</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #21262d;">
+                        <td style="text-align:left; padding:7px 2px; font-weight:bold; color:#ff9100;">設定5</td>
+                        <td class="stat-value val-spins" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_5-spins">---</td>
+                        <td class="stat-value val-payout" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_5-payout">---</td>
+                        <td class="stat-value val-max" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_5-max">---</td>
+                        <td class="stat-value val-profit" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_5-profit">---</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left; padding:7px 2px; font-weight:bold; color:#ff1744;">設定6</td>
+                        <td class="stat-value val-spins" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_6-spins">---</td>
+                        <td class="stat-value val-payout" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_6-payout">---</td>
+                        <td class="stat-value val-max" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_6-max">---</td>
+                        <td class="stat-value val-profit" style="font-size:0.95em; padding:7px 2px;" id="sao_pb_6-profit">---</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="progress-text" id="sao_pb-prog">待機中...</div>
+        </div>
+
     </div>
 
     <script>
@@ -5070,6 +5123,219 @@
             return { spins, payout };
         }
 
+        function simSaoPb(setting, isPhantomMode = true) {
+            const SPECS = {
+                1: { prob: 1 / 229, pEpi: 0.010, p450: 0.090, pJudge: 0.400 },
+                2: { prob: 1 / 225, pEpi: 0.015, p450: 0.100, pJudge: 0.393 },
+                4: { prob: 1 / 219, pEpi: 0.020, p450: 0.120, pJudge: 0.382 },
+                5: { prob: 1 / 208, pEpi: 0.030, p450: 0.150, pJudge: 0.364 },
+                6: { prob: 1 / 189, pEpi: 0.050, p450: 0.185, pJudge: 0.340 }
+            };
+
+            const s = SPECS[setting];
+            let spins = 0;
+            let payout = 0;
+            let nextPhantomMode = false;
+
+            // 最上位特化ZONE：Phantom BREAK ジ・エンド
+            function playZoneTheEnd() {
+                while (payout < 95000) {
+                    const r = Math.random();
+                    if (r < 0.60) {
+                        payout += 1500;
+                    } else if (r < 0.61) {
+                        payout += 300;
+                    } else {
+                        payout += 300;
+                        if (payout < 95000) playZoneDeathGun();
+                        return;
+                    }
+                }
+            }
+
+            // 上位特化ZONE：Phantom BREAK vsデス・ガン
+            function playZoneDeathGun() {
+                while (payout < 95000) {
+                    const r = Math.random();
+                    if (r < 0.60) {
+                        payout += 1500;
+                        if (payout < 95000 && Math.random() < (1 / 6)) {
+                            playZoneTheEnd();
+                            return;
+                        }
+                    } else if (r < 0.61) {
+                        payout += 300;
+                    } else {
+                        payout += 300;
+                        return;
+                    }
+                }
+            }
+
+            // 上位LT：BoB FINALS (1・2発目 約1/1.9, 最終3発目 約1/6.0 → 継続率約80%)
+            function playBoBFinals() {
+                const bullets = [1 / 1.9, 1 / 1.9, 1 / 6.0];
+                while (payout < 95000) {
+                    let hit = false;
+                    for (let b = 0; b < 3; b++) {
+                        if (Math.random() < bullets[b]) {
+                            hit = true;
+                            const r = Math.random();
+                            if (r < 0.40) {
+                                payout += 300;
+                            } else if (r < 0.70) {
+                                payout += 1500;
+                            } else {
+                                payout += 1500;
+                                if (payout < 95000) playZoneDeathGun();
+                            }
+                            break;
+                        }
+                    }
+                    if (!hit) return;
+                }
+            }
+
+            // 特化ZONE：Phantom BREAK vsキリト
+            function playZoneKirito() {
+                while (payout < 95000) {
+                    const r = Math.random();
+                    if (r < 0.60) {
+                        payout += 1500;
+                    } else if (r < 0.61) {
+                        payout += 300;
+                    } else {
+                        payout += 300;
+                        if (payout < 95000) playBoBFinals();
+                        return;
+                    }
+                }
+            }
+
+            // 下位LT：BoB予選 (1・2発目 約1/2.5, 最終3発目 約1/6.0 → 継続率約70%)
+            function playBoBQualify() {
+                const bullets = [1 / 2.5, 1 / 2.5, 1 / 6.0];
+                while (payout < 95000) {
+                    let hit = false;
+                    for (let b = 0; b < 3; b++) {
+                        if (Math.random() < bullets[b]) {
+                            hit = true;
+                            const r = Math.random();
+                            if (r < 0.40) {
+                                payout += 300;
+                            } else if (r < 0.70) {
+                                payout += 1500;
+                            } else {
+                                payout += 1500;
+                                if (payout < 95000) playZoneKirito();
+                                return;
+                            }
+                            break;
+                        }
+                    }
+                    if (!hit) return;
+                }
+            }
+
+            // 通常時回転ループ
+            while (true) {
+                spins++;
+                if (Math.random() < s.prob) {
+                    const r = Math.random();
+                    if (r < s.pEpi) {
+                        // EPILOGUE BONUS (1500個 + vsキリト直行)
+                        payout += 1500;
+                        playZoneKirito();
+                        nextPhantomMode = Math.random() < 0.125;
+                    } else if (r < s.pEpi + s.p450) {
+                        // 450個大当り（PHANTOMモード滞在中なら BoB FINALS 直行）
+                        payout += 450;
+                        if (isPhantomMode) {
+                            playBoBFinals();
+                        } else {
+                            playBoBQualify();
+                        }
+                        nextPhantomMode = Math.random() < 0.125;
+                    } else if (r < s.pEpi + s.p450 + s.pJudge) {
+                        // BoB JUDGE 成功 (300個 + BoB予選)
+                        payout += 300;
+                        playBoBQualify();
+                        nextPhantomMode = Math.random() < 0.125;
+                    } else {
+                        // BoB JUDGE 敗北 (300個 / 通常終了 → 40% PHANTOMモード突入)
+                        payout += 300;
+                        nextPhantomMode = Math.random() < 0.40;
+                    }
+                    break;
+                }
+            }
+
+            if (payout >= 95000) {
+                return { spins, payout: 95000, nextPhantomMode: true };
+            }
+
+            return { spins, payout, nextPhantomMode };
+        }
+
+        async function runSaoPbCardSim(spinCost, iterations) {
+            const card = document.getElementById('card-sao_pb');
+            const elProg = document.getElementById('sao_pb-prog');
+            if (!card) return;
+
+            card.classList.add('running');
+            card.classList.remove('done');
+
+            const settings = [1, 2, 4, 5, 6];
+            const yieldStep = iterations >= 10000 ? 1000 : (iterations >= 1000 ? 100 : 20);
+
+            for (const lv of settings) {
+                let totalSpins = 0;
+                let totalPayout = 0;
+                let maxPayout = 0;
+                let isPhantomMode = true; // 起動時（ラムクリア後）由 PHANTOMモード 開始
+
+                for (let i = 1; i <= iterations; i++) {
+                    const res = simSaoPb(lv, isPhantomMode);
+                    totalSpins += res.spins;
+                    totalPayout += res.payout;
+                    isPhantomMode = res.nextPhantomMode;
+                    if (res.payout > maxPayout) maxPayout = res.payout;
+
+                    if (i % yieldStep === 0) {
+                        elProg.innerText = `演算中... 設定${lv} (${i}/${iterations})`;
+                        await yieldToMain();
+                    }
+                }
+
+                const avgSpins = Math.round(totalSpins / iterations);
+                const avgPayout = Math.round(totalPayout / iterations);
+                const netProfitYen = Math.round((totalPayout * 3.57) - (totalSpins * spinCost));
+
+                document.getElementById(`sao_pb_${lv}-spins`).innerText = avgSpins.toLocaleString();
+                document.getElementById(`sao_pb_${lv}-payout`).innerText = avgPayout.toLocaleString() + "玉";
+
+                const elMax = document.getElementById(`sao_pb_${lv}-max`);
+                if (maxPayout >= 95000) {
+                    elMax.innerHTML = `<span class="rainbow-text">95,000発</span>`;
+                } else {
+                    elMax.innerText = maxPayout.toLocaleString() + "玉";
+                }
+
+                const elProfit = document.getElementById(`sao_pb_${lv}-profit`);
+                if (netProfitYen > 0) {
+                    elProfit.innerText = "+" + netProfitYen.toLocaleString() + "円";
+                    elProfit.style.color = "#56d364";
+                } else {
+                    elProfit.innerText = netProfitYen.toLocaleString() + "円";
+                    elProfit.style.color = "#f85149";
+                }
+            }
+
+            elProg.innerText = `完了 (各設定 ${iterations} 回)`;
+            card.classList.remove('running');
+            card.classList.add('done');
+        }
+
         async function runMachineSim(idPrefix, simFunc, spinCost, iterations) {
             const card = document.getElementById(`card-${idPrefix}`);
             const elSpins = document.getElementById(`${idPrefix}-spins`);
@@ -5235,6 +5501,7 @@
             await runMachineSim('assaultlily', simAssaultLily, 1000 / 17, iterations);
             await runMachineSim('shangrila', simShangrila, 1000 / 17, iterations);
             await runMachineSim('jigoku7500', simJigoku7500, 1000 / 33, iterations);
+            await runSaoPbCardSim(1000 / 16, iterations);
 
             // 🌟 跑完之後，根據解鎖狀態更新按鈕文字 🌟
             btns.forEach(btn => btn.disabled = false);
