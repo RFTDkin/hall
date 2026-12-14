@@ -5,14 +5,14 @@
     'use strict';
 
     const firebaseConfig = {
-        apiKey: "AIzaSyBTEHb2bUZZVLu_zMeBNt7mA_68pQJKRUw",
-        authDomain: "p-hall-v2.firebaseapp.com",
-        databaseURL: "https://p-hall-v2-default-rtdb.asia-southeast1.firebasedatabase.app",
-        projectId: "p-hall-v2",
-        storageBucket: "p-hall-v2.firebasestorage.app",
-        messagingSenderId: "39092458875",
-        appId: "1:39092458875:web:a82f8a48b3509429d759de"
-    };
+        apiKey: "AIzaSyDaS2dhwpp9m-FFfWCpElSc_0G9MHcdApY",
+        authDomain: "p-hall-v4.firebaseapp.com",
+        databaseURL: "https://p-hall-v4-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "p-hall-v4",
+        storageBucket: "p-hall-v4.firebasestorage.app",
+        messagingSenderId: "349393206195",
+        appId: "1:349393206195:web:b0d2c8198c32b3f14669c6"
+        };
 
     function getTitleHtml(userObj, options) {
         const opts = options || {};

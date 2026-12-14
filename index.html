@@ -542,8 +542,6 @@
             color: #fff;
         }
     </style>
-<link rel="stylesheet" href="mobile.css">
-    <link rel="stylesheet" href="hall-titles.css">
 </head>
 
 <body>
@@ -557,6 +555,7 @@
         <!-- 🌟 原本嘅導覽列按鈕區，加入贊助按鈕 🌟 -->
         <div style="display: flex; gap: 10px; align-items: center;">
             <button onclick="openGlobalRanking()" style="background: #1f6feb; color: #fff; border: 1px solid #388bfd; padding: 10px 15px; border-radius: 8px; font-weight: bold; font-size: 1em; cursor: pointer; transition: 0.2s; box-shadow: 0 0 10px rgba(31, 111, 235, 0.5);">🏆 全サーバー順位</button>
+            <button onclick="openHallOfFame()" style="background: #8e24aa; color: #fff; border: 1px solid #ce93d8; padding: 10px 15px; border-radius: 8px; font-weight: bold; font-size: 1em; cursor: pointer; transition: 0.2s; box-shadow: 0 0 10px rgba(142, 36, 170, 0.5);">🏛️ 歴代ランキング</button>
             <button onclick="document.getElementById('sponsor-modal').style.display='flex'" style="background: #ff9100; color: #fff; border: 1px solid #ffea00; padding: 10px 15px; border-radius: 8px; font-weight: bold; font-size: 1em; cursor: pointer; transition: 0.2s; box-shadow: 0 0 10px rgba(255, 145, 0, 0.5);">☕個人開発者を支援</button>
             <a href="titles.html" style="background: #d4af37; color: #000; border: 1px solid #ffea00; padding: 10px 15px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 1em; transition: 0.2s;">称号一覧</a>
             <a href="request.html" style="background: #2ea043; color: white; border: 1px solid #3fb950; padding: 10px 15px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 1em; transition: 0.2s;">機種要望</a>
@@ -1099,6 +1098,18 @@
                     大当り確率: 1/399.0<br>
                     RUSH突入率: 40% (全直行LT)<br>
                     <span style="color:#ffea00;">RUSH中: 4500個当りの25%で吐息CHANCE上乗せ！</span>
+                </div>
+            </div>
+            <div class="play-btn">▶️ 遊技開始 (PLAY)</div>
+        </a>
+
+        <a href="cafeterrace_heroine.html" class="machine-card" style="border-color: #ff4081;">
+            <div>
+                <h3 class="machine-title" style="color: #ff4081;">e女神のカフェテラス ヒロインsコレクション</h3>
+                <div class="machine-spec">
+                    女神ジャッジ: 1/39 → 1/2 → 攻略1/16<br>
+                    LT突入率: 48% (7500個+ST10回転) / 非突入でも4500or6000個<br>
+                    <span style="color:#ffea00;">右打ち中は67%が4500個!! 継続率約70%!!</span>
                 </div>
             </div>
             <div class="play-btn">▶️ 遊技開始 (PLAY)</div>
@@ -2310,6 +2321,169 @@
                 </div>
             `;
         }
+
+        let hallOfFameData = null;
+
+        function openHallOfFame() {
+            document.getElementById('hall-of-fame-modal').style.display = 'flex';
+            if (hallOfFameData) {
+                renderHallOfFameSeason('season_1');
+                return;
+            }
+            db.ref('server_records/hall_of_fame').once('value').then(snap => {
+                hallOfFameData = snap.val() || {};
+                renderHallOfFameSeason('season_1');
+            }).catch(err => {
+                console.error(err);
+                document.getElementById('hof-content').innerHTML = `<div style="color:#ff5252;">データの読み込みに失敗しました</div>`;
+            });
+        }
+
+        function renderHallOfFameSeason(seasonKey) {
+            const container = document.getElementById('hof-content');
+            if (!hallOfFameData || !hallOfFameData[seasonKey]) {
+                container.innerHTML = `<div style="color:#888; padding: 30px;">該当シーズンの記録がありません</div>`;
+                return;
+            }
+
+            const season = hallOfFameData[seasonKey];
+            const topUid = Object.keys(usersData)
+                .map(k => ({ uid: k, balance: usersData[k].balance || 0 }))
+                .filter(u => u.balance >= 0)
+                .sort((a, b) => b.balance - a.balance)[0]?.uid || null;
+
+            // 共用輔助函數：根據 uid 抓取玩家「現時」最新資料同稱號，並可點擊開 Profile
+            const getCurrentUserBadgeHtml = (targetUid, fallbackName) => {
+                const u = targetUid ? usersData[targetUid] : null;
+                if (!u) return `<span style="color:#fff; font-weight:bold;">${fallbackName || "Unknown"}</span>`;
+                const userObj = {
+                    uid: targetUid,
+                    name: u.username || fallbackName,
+                    balance: u.balance || 0,
+                    has_completed: u.has_completed || false,
+                    title_hell: u.title_hell || false,
+                    title_godpull: u.title_godpull || false,
+                    title_runthrough: u.title_runthrough || false,
+                    is_vip: u.is_vip || false,
+                    title_bl_legend: u.title_bl_legend || false,
+                    title_egoist: u.title_egoist || false,
+                    title_ghoul_legend: u.title_ghoul_legend || false,
+                    title_ghoul_charge: u.title_ghoul_charge || false,
+                    title_lycoris_legend: u.title_lycoris_legend || false,
+                    title_mushoku_legend: u.title_mushoku_legend || false,
+                    title_sao_hero: u.title_sao_hero || false,
+                    title_sao_staycool: u.title_sao_staycool || false,
+                    equipped_title: u.equipped_title || "auto",
+                    isSelf: (auth.currentUser && auth.currentUser.uid === targetUid)
+                };
+                return getPlayerNameHtml(userObj, topUid === targetUid, targetUid, false, false, true);
+            };
+
+            // 1. 店舗総収支文字
+            const profit = season.total_parlor_profit ?? 0;
+            const profitStr = (profit > 0 ? "+" : "") + Math.round(profit).toLocaleString() + " 円";
+            const profitColor = profit >= 0 ? "#00e676" : "#ff5252";
+
+            // 2. 最大ハマリ區塊 HTML
+            let hamariHtml = `<span style="color:#888;">記録なし</span>`;
+            if (season.max_hamari && season.max_hamari.spins > 0) {
+                const h = season.max_hamari;
+                // 如果舊資料無存 uid，嘗試用 username 反查一次
+                let hUid = h.uid || Object.keys(usersData).find(k => usersData[k].username === h.user) || null;
+                const hNameHtml = getCurrentUserBadgeHtml(hUid, h.user);
+                const cleanMachine = (h.machine || "").replace(/【無料】/g, '').replace(/ \| パチンコシミュレーター/g, '').replace(/柏青哥模擬器 \(/g, '').replace(/\)/g, '').trim();
+                hamariHtml = `
+                    <div style="font-size: 1.45em; font-weight: 900; color: #ff9100; font-family: monospace;">${h.spins.toLocaleString()} 回転</div>
+                    <div style="margin-top: 6px; font-size: 0.95em; line-height: 1.5;">${hNameHtml}</div>
+                    <div style="font-size: 0.8em; color: #aaa; margin-top: 2px;">🎰 ${cleanMachine}</div>
+                `;
+            }
+
+            // 3. 全稱號獲得者（排除天上天下與破産王）
+            const allTitleList = season.all_titles_players || [];
+            const allTitlesHtml = allTitleList.length > 0
+                ? allTitleList.map(p => `
+                    <div style="background: #0d1117; border: 1px solid #ffd700; border-radius: 8px; padding: 8px 14px; display: inline-flex; align-items: center; box-shadow: 0 0 8px rgba(255, 215, 0, 0.25);">
+                        ${getCurrentUserBadgeHtml(p.uid, p.username)}
+                    </div>
+                `).join('')
+                : `<span style="color:#888; font-size: 0.9em;">該当者なし</span>`;
+
+            // 4. 富豪與貧窮 TOP 3 表格列
+            const buildUserRow = (entry, index, isRich) => {
+                const medal = isRich ? ["🥇 1位", "🥈 2位", "🥉 3位"][index] : ["😭 1位", "📉 2位", "📉 3位"][index];
+                const nameHtml = getCurrentUserBadgeHtml(entry.uid, entry.username);
+                const balColor = isRich ? "#ffeb3b" : "#4fc3f7";
+                return `
+                    <tr>
+                        <td style="padding: 12px; border-bottom: 1px solid #21262d; font-weight: bold;">${medal}</td>
+                        <td style="padding: 12px; border-bottom: 1px solid #21262d;">${nameHtml}</td>
+                        <td style="padding: 12px; border-bottom: 1px solid #21262d; color: ${balColor}; font-family: monospace; font-weight: bold;">${Math.round(entry.balance).toLocaleString()} 円</td>
+                    </tr>`;
+            };
+
+            const richRows = (season.rich || []).map((item, idx) => buildUserRow(item, idx, true)).join('');
+            const poorRows = (season.poor || []).map((item, idx) => buildUserRow(item, idx, false)).join('');
+
+            container.innerHTML = `
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    
+                    <!-- 🌟 店舗総収支 ＆ 最大ハマリ 雙看板 🌟 -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px;">
+                        <div style="background: linear-gradient(180deg, #161b22 0%, #1a0022 100%); border: 2px solid #9c27b0; border-radius: 10px; padding: 15px; display: flex; flex-direction: column; justify-content: center;">
+                            <div style="color: #e040fb; font-weight: bold; font-size: 1.05em; margin-bottom: 8px;">🏛️ ${season.title} 店舗総収支</div>
+                            <div style="font-size: 1.55em; font-weight: 900; font-family: monospace; color: ${profitColor};">${profitStr}</div>
+                            <div style="font-size: 0.75em; color: #888; margin-top: 6px;">※ シーズン累計のホール損益</div>
+                        </div>
+
+                        <div style="background: #161b22; border: 2px solid #ff9100; border-radius: 10px; padding: 15px; display: flex; flex-direction: column; justify-content: center;">
+                            <div style="color: #ff9100; font-weight: bold; font-size: 1.05em; margin-bottom: 8px;">💀 ${season.title} 最大ハマリ</div>
+                            ${hamariHtml}
+                        </div>
+                    </div>
+
+                    <!-- 🌟 全稱號獲得者（排除天上天下・破産王） 🌟 -->
+                    <div style="background: #161b22; border: 2px solid #ffd700; border-radius: 10px; padding: 15px;">
+                        <h4 style="margin: 0 0 6px 0; color: #ffd700; font-size: 1.15em;">👑 ${season.title} 全称号コンプリート達成者</h4>
+                        <div style="font-size: 0.75em; color: #8b949e; margin-bottom: 12px;">※「天上天下」「破産王」を除く全12種の獲得称号を制覇したプレイヤー</div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+                            ${allTitlesHtml}
+                        </div>
+                    </div>
+
+                    <!-- 🌟 富豪 TOP 3 🌟 -->
+                    <div style="background: #161b22; border: 2px solid #ffca28; border-radius: 10px; padding: 15px;">
+                        <h4 style="margin: 0 0 12px 0; color: #ffca28; font-size: 1.15em;">🏆 ${season.title} 富豪 TOP 3</h4>
+                        <table style="width: 100%; border-collapse: collapse; color: #fff;">
+                            <thead>
+                                <tr style="color: #8b949e; font-size: 0.9em;">
+                                    <th style="padding: 8px; border-bottom: 1px solid #30363d;">順位</th>
+                                    <th style="padding: 8px; border-bottom: 1px solid #30363d;">プレイヤー</th>
+                                    <th style="padding: 8px; border-bottom: 1px solid #30363d;">最終所持金</th>
+                                </tr>
+                            </thead>
+                            <tbody>${richRows || '<tr><td colspan="3" style="padding:15px;color:#888;">記録なし</td></tr>'}</tbody>
+                        </table>
+                    </div>
+
+                    <!-- 🌟 貧民 ワースト 3 🌟 -->
+                    <div style="background: #161b22; border: 2px solid #4fc3f7; border-radius: 10px; padding: 15px;">
+                        <h4 style="margin: 0 0 12px 0; color: #4fc3f7; font-size: 1.15em;">📉 ${season.title} 貧民 ワースト 3</h4>
+                        <table style="width: 100%; border-collapse: collapse; color: #fff;">
+                            <thead>
+                                <tr style="color: #8b949e; font-size: 0.9em;">
+                                    <th style="padding: 8px; border-bottom: 1px solid #30363d;">順位</th>
+                                    <th style="padding: 8px; border-bottom: 1px solid #30363d;">プレイヤー</th>
+                                    <th style="padding: 8px; border-bottom: 1px solid #30363d;">最終所持金</th>
+                                </tr>
+                            </thead>
+                            <tbody>${poorRows || '<tr><td colspan="3" style="padding:15px;color:#888;">記録なし</td></tr>'}</tbody>
+                        </table>
+                    </div>
+
+                </div>
+            `;
+        }
     </script>
     
 <!-- 🌟 置底懸浮廣告區塊 🌟 -->
@@ -2458,6 +2632,26 @@
             <!-- 🌟 登入玩家專屬排名 Footer (固定在最底) 🌟 -->
             <div id="my-rank-footer" style="padding: 15px 20px; background: linear-gradient(180deg, #111 0%, #000 100%); border-top: 3px solid #ffca28; text-align: left; box-shadow: 0 -5px 15px rgba(0,0,0,0.8);">
                 <!-- JS 動態生成評語 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 🌟 歴代ランキング（Hall of Fame）視窗 🌟 -->
+    <div id="hall-of-fame-modal" class="profile-modal-overlay" onclick="if(event.target===this) this.style.display='none'">
+        <div class="profile-card" style="width: 95%; max-width: 750px; max-height: 85vh; display: flex; flex-direction: column; padding: 0; border-top: 5px solid #ce93d8; overflow: hidden; background: #0d1117;">
+            
+            <div style="padding: 20px; border-bottom: 1px solid #30363d; position: relative;">
+                <button class="close-btn" onclick="document.getElementById('hall-of-fame-modal').style.display='none'" style="top: 15px; right: 20px;">✖</button>
+                <h3 style="margin: 0 0 15px 0; color: #e040fb; font-size: 1.4em; text-align: left;">🏛️ 歴代ランキング (殿堂入り)</h3>
+                
+                <!-- 賽季切換按鈕區（將來開 Season 2 直接加按鈕即可） -->
+                <div id="hof-season-tabs" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button id="hof-tab-season_1" onclick="renderHallOfFameSeason('season_1')" style="background: #8e24aa; color: #fff; border: 1px solid #ce93d8; padding: 8px 18px; border-radius: 6px; font-weight: bold; cursor: pointer;">🏆 シーズン1</button>
+                </div>
+            </div>
+
+            <div id="hof-content" style="flex: 1; overflow-y: auto; padding: 20px; text-align: center;">
+                <div style="color: #888;">データ読込中...</div>
             </div>
         </div>
     </div>

@@ -463,6 +463,7 @@ document.addEventListener("DOMContentLoaded", () => {
             "ise": "P いせれべ",
             "eighty": "P 86 -エイティシックス-",
             "madoka": "P まどか☆マギカ",
+            "cafeterrace_heroine": "e女神のカフェテラス ヒロインsコレクション",
             "cafe": "P 女神のカフェテラス",
             "rezero": "P Re:ゼロから始める異世界生活",
             "rezero_onigakari2": "e Re:ゼロから始める異世界生活 鬼がかり2",
@@ -498,6 +499,7 @@ document.addEventListener("DOMContentLoaded", () => {
         else if (pageText.includes("いせれべ")) spinCost = 1000 / 27;
         else if (pageText.includes("エイティシックス")) spinCost = 1000 / 20;
         else if (pageText.includes("まどか☆マギカ")) spinCost = 1000 / 20;
+        else if (pageText.includes("ヒロインsコレクション")) spinCost = 1000 / 31;
         else if (pageText.includes("カフェテラス")) spinCost = 1000 / 27;
         else if (pageText.includes("Re:ゼロ") && pageText.includes("129")) spinCost = 1000 / 16;
         else if (pageText.includes("鬼がかり2")) spinCost = 1000 / 16;
@@ -1293,11 +1295,17 @@ setTimeout(() => {
 
                 const pageName = location.pathname.split('/').pop().toLowerCase();
         
-                // 👇 將你可能會用到嘅 HTML 檔案名都加晒入去
-                const heavyMachinePages = new Set(['bluelock.html', 'edens.html', 'eva.html', 'ghoul399.html', 'ghoul999.html', 'hokuto10.html', 'hokuto11.html', 'mushoku.html', 'seed.html', 'slime.html', 'takt.html', 'majo.html', 'utaware.html', 'enen2.html', 'sengoku7.html', 'garo12.html', 'kinniku.html', 'cafe.html', 'baki2.html', 'gensan2.html']);
-                
-                // 👇 喺 Regex 度加返 戦国乙女、牙狼、キン肉マン、カフェテラス、バキ、大工の源さん
-                const isHeavyMachine = heavyMachinePages.has(pageName) || /(?:399|999|エヴァンゲリオン|北斗|無職転生|EDENS|SEED|転生したらスライム|takt|タクト|魔女と野獣|うたわれるもの|戦国乙女|牙狼|キン肉マン|カフェテラス|バキ|大工の源さん)/i.test(machineTitle);
+                // 👇 嚴格限定 1/399 以上機種（已剔除 349 / 319 機，並補齊最新 399+ 機種）
+                const heavyMachinePages = new Set([
+                    'bluelock.html', 'edens.html', 'ghoul399.html', 'ghoul999.html',
+                    'hokuto10.html', 'hokuto11.html', 'mushoku.html', 'seed.html',
+                    'slime.html', 'takt.html', 'majo.html', 'utaware.html',
+                    'fireforce2_399.html', 'otome7.html', 'garo12.html', 'kinnikuman.html',
+                    'cafeterrace.html', 'cafeterrace_heroine.html', 'baki2.html', 'gensan2.html',
+                    'symphogear4.html', 'bastard.html', 'nyanko.html', 'shangrila.html'
+                ]);
+
+                const isHeavyMachine = heavyMachinePages.has(pageName) || /(?:399|437|487|499|999|1394|北斗|無職転生|EDENS|SEED|転生したらスライム|takt|タクト|魔女と野獣|うたわれるもの|戦国乙女|牙狼|キン肉マン|カフェテラス|バキ|大工の源さん|シンフォギア|BASTARD|にゃんこ大戦争|シャングリラ)/i.test(machineTitle);
 
                 const isRealRushEnter = /(RUSH|IMPACT MODE|BATTLE|LT|右打ち).*?(突入|直行|開始)/.test(translatedText) && !/チャレンジ|JUDGE|CZ|非突入|失敗/.test(translatedText);
 

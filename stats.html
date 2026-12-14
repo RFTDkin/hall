@@ -810,6 +810,15 @@
             <div class="progress-text" id="cafeterrace-prog">待機中...</div>
         </div>
 
+        <div class="machine-card" id="card-cafeterrace_heroine" style="border-top: 5px solid #ff4081;">
+            <h3 class="machine-title">e女神のカフェテラス ヒロインsコレクション</h3>
+            <div class="stat-row"><span class="stat-label">平均初当り回転:</span><span class="stat-value val-spins" id="cafeterrace_heroine-spins">---</span></div>
+            <div class="stat-row"><span class="stat-label">平均獲得出玉:</span><span class="stat-value val-payout" id="cafeterrace_heroine-payout">---</span></div>
+            <div class="stat-row"><span class="stat-label">最大一撃出玉:</span><span class="stat-value val-max" id="cafeterrace_heroine-max">---</span></div>
+            <div class="stat-row"><span class="stat-label">プレイヤー累計収支:</span><span class="stat-value val-profit" id="cafeterrace_heroine-profit">---</span></div>
+            <div class="progress-text" id="cafeterrace_heroine-prog">待機中...</div>
+        </div>
+
         <div class="machine-card" id="card-kinnikuman" style="border-top: 5px solid #ff1744;">
             <h3 class="machine-title">eフィーバーキン肉マン</h3>
             <div class="stat-row"><span class="stat-label">平均初当り回転:</span><span class="stat-value val-spins" id="kinnikuman-spins">---</span></div>
@@ -5008,6 +5017,51 @@
             return { spins, payout };
         }
 
+        function simCafeterraceHeroine() {
+            let spins = 0, payout = 0;
+
+            function runLT() {
+                let st = 10;
+                while (st > 0 && payout < 95000) {
+                    if (Math.random() < (1 / 8.8)) {
+                        // 右打ち中・割合: 67% 約4500個 / 33% 約1500個
+                        payout += (Math.random() < 0.67) ? 4500 : 1500;
+                        st = 10;
+                    } else {
+                        st--;
+                    }
+                }
+            }
+
+            while (true) {
+                spins++;
+                const roll = Math.random();
+                const pGoddessOccur = 1 / 39;
+                const pCharge = 1 / 477;
+
+                if (roll < pGoddessOccur) {
+                    // 1/2 女神ジャッジ成功 -> 1/16 ヒロイン攻略ジャッジ成功
+                    if (Math.random() < 0.5 && Math.random() < (1 / 16)) {
+                        const r = Math.random();
+                        if (r < 0.48) {
+                            payout += 7500;
+                            if (payout < 95000) runLT();
+                        } else if (r < 0.48 + 0.21) {
+                            payout += 6000;
+                        } else {
+                            payout += 4500;
+                        }
+                        break;
+                    }
+                } else if (roll < pGoddessOccur + pCharge) {
+                    // TERRACE Charge (1/477) -> 300個
+                    payout += 300;
+                    break;
+                }
+            }
+            return { spins, payout };
+        }
+
         async function runMachineSim(idPrefix, simFunc, spinCost, iterations) {
             const card = document.getElementById(`card-${idPrefix}`);
             const elSpins = document.getElementById(`${idPrefix}-spins`);
@@ -5143,6 +5197,7 @@
             await runMachineSim('magireco', simMagireco, 1000 / 17, iterations);
             await runMachineSim('kabaneri2', simKabaneri2, 1000 / 17, iterations); // 1000円=16回転 (預設)
             await runMachineSim('cafeterrace', simCafeterrace, 1000 / 27, iterations); // 1000円=27回転
+            await runMachineSim('cafeterrace_heroine', simCafeterraceHeroine, 1000 / 31, iterations);
             await runMachineSim('kinnikuman', simKinnikuman, 1000 / 17, iterations);
             await runMachineSim('tokyorevengers', simTokyoRevengers, 1000 / 16, iterations);
             await runMachineSim('tokyorevengers_e', simTokyoRevengers_e, 1000 / 17, iterations);
