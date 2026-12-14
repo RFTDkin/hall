@@ -9,8 +9,8 @@
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #000814;
-            color: #e0e0e0;
+            background-color: #050b14;
+            color: #eeeeee;
             text-align: center;
             padding-bottom: 60px;
             margin: 0;
@@ -20,6 +20,8 @@
         h1 {
             color: #00e5ff;
             text-shadow: 0 0 15px rgba(0, 229, 255, 0.7);
+            font-weight: 900;
+            letter-spacing: 2px;
         }
 
         .main-container {
@@ -32,31 +34,40 @@
             margin: 0 auto;
         }
 
-        .left-panel { flex: 1; min-width: 320px; max-width: 500px; }
-        .right-panel { flex: 1; min-width: 320px; max-width: 400px; }
+        .left-panel {
+            flex: 1;
+            min-width: 320px;
+            max-width: 500px;
+        }
+
+        .right-panel {
+            flex: 1;
+            min-width: 320px;
+            max-width: 400px;
+        }
 
         .stats-board {
-            background-color: #001220;
-            border: 2px solid #009688;
+            background-color: #0b192c;
+            border: 2px solid #00e5ff;
             border-radius: 10px;
             padding: 15px;
             margin-bottom: 20px;
             display: flex;
             justify-content: space-around;
             font-size: 1.1em;
-            box-shadow: inset 0 0 15px rgba(0, 150, 136, 0.5);
+            box-shadow: inset 0 0 10px rgba(0, 229, 255, 0.3);
         }
 
         .stat-item span {
             display: block;
             font-weight: bold;
-            color: #00e5ff;
+            color: #00e676;
             font-size: 1.3em;
             margin-top: 5px;
         }
 
         button {
-            background-color: #00695c;
+            background-color: #00509e;
             color: white;
             border: 1px solid #00e5ff;
             padding: 12px 25px;
@@ -65,18 +76,37 @@
             cursor: pointer;
             font-weight: bold;
             margin: 5px;
-            transition: background-color 0.2s, box-shadow 0.2s;
+            transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
         }
 
-        button:hover { background-color: #00897b; box-shadow: 0 0 10px #00e5ff; }
-        button:disabled { background-color: #1a2a3a; border-color: #444; color: #777; cursor: not-allowed; box-shadow: none; }
-        
-        #btn-reset { background-color: #424242; border-color: #616161; }
-        #btn-reset:hover { background-color: #212121; box-shadow: 0 0 10px #616161; }
+        button:hover {
+            background-color: #0070df;
+            transform: scale(1.05);
+            box-shadow: 0 0 10px #00e5ff;
+        }
+
+        button:disabled {
+            background-color: #1c2a38;
+            border-color: #444;
+            color: #777;
+            cursor: not-allowed;
+            transform: scale(1);
+            box-shadow: none;
+        }
+
+        #btn-reset {
+            background-color: #455a64;
+            border-color: #607d8b;
+        }
+
+        #btn-reset:hover {
+            background-color: #263238;
+            box-shadow: 0 0 10px #607d8b;
+        }
 
         .log-container {
             background-color: #000000;
-            border: 1px solid #009688;
+            border: 1px solid #003366;
             border-radius: 5px;
             height: 400px;
             overflow-y: auto;
@@ -86,20 +116,54 @@
             line-height: 1.5;
         }
 
-        .log-entry { margin: 5px 0; }
-        .color-rush { color: #00e5ff; font-weight: bold; text-shadow: 0 0 5px #00e5ff; }
-        .color-hit { color: #ffca28; font-weight: bold; }
-        .color-normal { color: #9e9e9e; }
-        .color-ultimate { color: #ff5252; font-weight: bold; text-shadow: 0 0 10px #ff5252; font-size: 1.1em; }
-        .color-fall { color: #757575; font-style: italic; }
-        .color-music { color: #00e676; font-style: italic; } /* 新增音樂提示色 */
+        .log-entry {
+            margin: 5px 0;
+        }
+
+        .color-rush {
+            color: #00e5ff;
+            font-weight: bold;
+            text-shadow: 0 0 5px #00e5ff;
+        }
+
+        .color-hit {
+            color: #ffeb3b;
+            font-weight: bold;
+            text-shadow: 0 0 5px #ffeb3b;
+        }
+
+        .color-charge {
+            color: #9c27b0;
+            font-weight: bold;
+        }
+
+        .color-normal {
+            color: #90caf9;
+        }
+
+        .color-ultimate {
+            color: #ff1744;
+            font-weight: bold;
+            text-shadow: 0 0 10px #ff1744;
+            font-size: 1.1em;
+        }
+
+        .color-fall {
+            color: #757575;
+            font-weight: bold;
+        }
+
+        .color-music {
+            color: #00e676;
+            font-style: italic;
+        }
 
         .data-lamp-container {
-            background-color: #00101a;
-            border: 3px solid #009688;
+            background-color: #0a111a;
+            border: 3px solid #003366;
             border-radius: 8px;
             padding: 15px;
-            box-shadow: 0 0 15px rgba(0, 150, 136, 0.4);
+            box-shadow: 0 0 15px rgba(0, 102, 204, 0.4);
         }
 
         .data-lamp-title {
@@ -112,25 +176,204 @@
             letter-spacing: 2px;
         }
 
-        table.data-lamp { width: 100%; border-collapse: collapse; color: #fff; font-family: 'Courier New', Courier, monospace; }
-        table.data-lamp th, table.data-lamp td { border: 1px solid #009688; padding: 10px 5px; text-align: center; }
-        table.data-lamp th { background-color: #00332c; color: #00e5ff; font-size: 0.9em; }
-        table.data-lamp tr:nth-child(even) { background-color: #001a22; }
-        table.data-lamp td.hit-spins { color: #ffca28; font-weight: bold; }
-        table.data-lamp td.hit-rush { color: #00e676; font-weight: bold; }
-        table.data-lamp td.hit-payout { color: #00e5ff; font-weight: bold; }
-        .empty-row { color: #555 !important; }
+        table.data-lamp {
+            width: 100%;
+            border-collapse: collapse;
+            color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        table.data-lamp th,
+        table.data-lamp td {
+            border: 1px solid #003366;
+            padding: 10px 5px;
+            text-align: center;
+        }
+
+        table.data-lamp th {
+            background-color: #051626;
+            color: #00e5ff;
+            font-size: 0.9em;
+        }
+
+        table.data-lamp tr:nth-child(even) {
+            background-color: #0b192c;
+        }
+
+        table.data-lamp td.hit-spins {
+            color: #ffeb3b;
+            font-weight: bold;
+        }
+
+        table.data-lamp td.hit-rush {
+            color: #00e676;
+            font-weight: bold;
+        }
+
+        table.data-lamp td.hit-payout {
+            color: #ff5252;
+        }
+
+        .empty-row {
+            color: #444 !important;
+        }
+
+        /* 🌟 Blue Lock RUSH 專屬演出 CSS 🌟 */
+        #bl-anim-overlay {
+            position: fixed; inset: 0; z-index: 15000; display: none; 
+            align-items: center; justify-content: center; background: rgba(0,0,0,0.85); overflow: hidden;
+        }
+        #bl-anim-cross {
+            position: absolute; background: radial-gradient(ellipse at center, #ffffff 0%, #00e5ff 40%, transparent 80%);
+            opacity: 0; box-shadow: 0 0 50px #00e5ff; width: 0; height: 0;
+        }
+        @keyframes blCrossAnim {
+            0% { width: 600px; height: 600px; border-radius: 50%; opacity: 0; transform: scale(1.5); }
+            30% { width: 250px; height: 250px; border-radius: 50%; opacity: 1; transform: scale(0.5); }
+            50% { width: 150vw; height: 40px; border-radius: 50%; opacity: 1; transform: scale(1); filter: brightness(2); }
+            100% { width: 150vw; height: 10px; border-radius: 50%; opacity: 0; transform: scale(1.2); }
+        }
+        #bl-anim-ball {
+            position: absolute; font-size: 60px; opacity: 0; filter: drop-shadow(0 0 20px #00e5ff);
+        }
+        @keyframes blBallAnim {
+            0% { transform: translate(45vw, -40vh) scale(0.1) rotate(0deg); opacity: 0; }
+            5% { opacity: 1; }
+            30% { transform: translate(40vw, -20vh) scale(2) rotate(180deg); }
+            60% { transform: translate(20vw, -5vh) scale(8) rotate(540deg); opacity: 1; }
+            100% { transform: translate(0vw, 0vh) scale(55) rotate(1080deg); opacity: 0; }
+        }
+        #bl-anim-shatter { 
+            position: absolute; inset: 0; 
+            background-image: 
+                radial-gradient(circle at 40% 40%, rgba(255,255,255,1) 0%, rgba(255,255,255,0.8) 5%, transparent 35%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath stroke='%23ffffff' stroke-width='0.4' fill='none' d='M40 40 L-10 -10 M40 40 L20 -20 M40 40 L60 -10 M40 40 L110 10 M40 40 L120 40 M40 40 L100 80 M40 40 L50 120 M40 40 L10 110 M40 40 L-20 70 M40 40 L-20 30'/%3E%3Cpath stroke='%23ffffff' stroke-width='0.8' fill='none' d='M40 40 L15 10 M40 40 L45 5 M40 40 L80 30 M40 40 L65 75 M40 40 L20 80 M40 40 L5 50'/%3E%3Cpath stroke='%23ffffff' stroke-width='1.5' fill='none' d='M40 40 L25 20 L45 25 L50 45 L30 50 Z M45 25 L65 20 M50 45 L70 60 M30 50 L15 70 M25 20 L5 25'/%3E%3Cpolygon fill='%23ffffff' opacity='0.9' points='40,40 25,20 45,25'/%3E%3Cpolygon fill='%23ffffff' opacity='0.6' points='40,40 30,50 50,45'/%3E%3C/svg%3E");
+            background-size: cover; background-position: center;
+            opacity: 0; pointer-events: none; z-index: 1; 
+        }
+        @keyframes blShatterAnim { 
+            0% { opacity: 1; transform: scale(1.1); filter: brightness(5); } 
+            5% { transform: scale(1) translate(20px, -20px); filter: brightness(4) invert(1); }
+            10% { transform: scale(1) translate(-20px, 20px); filter: brightness(2) invert(0); }
+            20% { opacity: 1; filter: brightness(1); }
+            100% { opacity: 0; filter: brightness(1); transform: scale(1.05); } 
+        }
+        #bl-anim-text {
+            position: absolute; font-size: 15vw; font-weight: 900; font-family: "Arial Black", Impact, sans-serif;
+            background: linear-gradient(90deg, #ff0000, #ff7f00, #ffff00, #00ff00, #00e5ff, #c500ff, #ff0000);
+            background-size: 200% auto; color: transparent; -webkit-background-clip: text; background-clip: text;
+            -webkit-text-stroke: 3px #ffffff; filter: drop-shadow(0 0 20px rgba(255,255,255,0.8));
+            animation: blRainbowText 2s linear infinite; opacity: 0;
+            z-index: 2;
+        }
+        @keyframes blTextAnim {
+            0% { transform: scale(0.1); opacity: 0; }
+            20% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes blRainbowText { to { background-position: 200% center; } }
+
+        /* 🌟 EGOIST Blackout 🌟 */
+        .bl-blackout-overlay {
+            position: fixed; inset: 0; z-index: 20000; display: flex; align-items: center; justify-content: center; pointer-events: none; 
+            background: #000; opacity: 0; visibility: hidden;
+        }
+        .bl-blackout-overlay::before {
+            content: ''; position: absolute; inset: 0; z-index: -1;
+            background: radial-gradient(ellipse 150% 6% at center, #000000 5%, #0011ff 12%, #ffd700 22%, #00aaff 40%, transparent 60%),
+                        radial-gradient(ellipse 8% 55% at center, #000000 5%, #0011ff 15%, #ffd700 25%, #00aaff 45%, transparent 65%), #ffffff;
+            opacity: 0; filter: contrast(1.5);
+        }
+        .bl-blackout-overlay.is-active { visibility: visible; animation: blackout-bg 6s forwards; }
+        .bl-blackout-overlay.is-active::before { animation: blackout-flash 6s forwards; }
+        .bl-blackout-overlay.is-active .blackout-message { animation: blackout-text 6s forwards; }
+        .blackout-message { display: flex; flex-direction: column; align-items: center; gap: 0.2em; font-family: "Arial Black", Impact, sans-serif; font-size: clamp(1.5rem, 5vw, 4rem); line-height: 1.2; letter-spacing: 0.04em; text-align: center; transform: scale(0.8); opacity: 0; }
+        .blackout-rainbow {
+            background: linear-gradient(270deg, #ff0000, #ff7f00, #ffff00, #00ff00, #00e5ff, #c500ff, #ff0000);
+            background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: blackout-rainbow 2s linear infinite; filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.75)); font-weight: 900;
+        }
+        @keyframes blackout-rainbow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+        @keyframes blackout-bg { 0% { opacity: 0; } 2%, 85% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+        @keyframes blackout-flash {
+            0% { opacity: 0; transform: scale(0.2) scaleY(0.05); filter: brightness(2); }
+            2% { opacity: 1; transform: scale(1) scaleY(1); filter: brightness(2); }
+            10% { opacity: 0; transform: scale(1.5) scaleY(2); filter: brightness(1); }
+            100% { opacity: 0; }
+        }
+        @keyframes blackout-text { 
+            0%, 33% { opacity: 0; transform: scale(1.35); } 
+            40%, 80% { opacity: 1; transform: scale(1); } 
+            100% { opacity: 0; transform: scale(0.96); } 
+        }
+
+        /* 🌈 全回轉 (ZenKaiten) 專屬演出 🌈 */
+        #zenkaiten-overlay {
+            position: fixed; inset: 0; background: #ffffff; z-index: 25000;
+            display: none; opacity: 0; transition: opacity 3s ease-in;
+            align-items: center; justify-content: center; flex-direction: column;
+        }
+        #zen-lyrics {
+            font-size: 5vw; color: #00509e; font-weight: 900;
+            text-shadow: 0 0 15px rgba(0, 229, 255, 0.8), 0 0 30px rgba(0, 229, 255, 0.5);
+            opacity: 0; transition: opacity 1s ease-in-out;
+            text-align: center; letter-spacing: 2px;
+            font-family: 'Yu Mincho', "MS Mincho", serif;
+        }
+        #zen-numbers-container {
+            position: absolute; bottom: 30px; right: 30px;
+            width: 45vw;
+            max-width: 500px;
+            height: 15vw; min-height: 80px;
+            overflow: hidden; 
+            display: flex; justify-content: center; align-items: center;
+        }
+        .zen-num {
+            position: absolute; font-size: 8vw;
+            white-space: nowrap;
+            color: #ff1744; text-shadow: 0 0 20px #ff1744, 0 0 40px #ff1744;
+            font-weight: 900; font-family: "Arial Black", Impact, sans-serif;
+            transition: transform 1.2s ease-in-out, opacity 1.2s ease-in-out;
+        }
+        .zen-pos-center { transform: translateY(0); opacity: 1; }
+        .zen-pos-bottom { transform: translateY(100%); opacity: 0; }
+        .zen-pos-top { transform: translateY(-100%); opacity: 0; }
     </style>
-<link rel="stylesheet" href="mobile.css">
+    <link rel="stylesheet" href="mobile.css">
     <link rel="stylesheet" href="hall-titles.css">
 </head>
 
 <body>
+    <!-- 🎵 隱藏嘅 YouTube 播放器 -->
+    <div id="yt-player" style="position:absolute; width:1px; height:1px; top:-9999px; left:-9999px;"></div>
 
-    <h1>🎰 柏青哥模擬器 <br><span style="font-size: 0.6em; color: #00e5ff;">P ブルーロック 1/120 ライトver</span></h1>
+    <!-- 🌈 全回轉圖層 -->
+    <div id="zenkaiten-overlay" aria-hidden="true">
+        <div id="zen-lyrics"></div>
+        <div id="zen-numbers-container"></div>
+    </div>
 
-    <!-- 🌟 新增：全回轉影片播放器 🌟 -->
-    <video id="rush-media" src="https://files.catbox.moe/mx84vi.mp4" style="display:none;" preload="auto" playsinline webkit-playsinline></video>
+    <!-- RUSH 專屬演出圖層 -->
+    <div id="bl-anim-overlay">
+        <div id="bl-anim-cross"></div>
+        <div id="bl-anim-ball">⚽</div>
+        <div id="bl-anim-shatter"></div>
+        <div id="bl-anim-text"></div>
+    </div>
+
+    <!-- EGOIST Blackout 圖層 -->
+    <div id="bl-blackout-overlay" class="bl-blackout-overlay" aria-hidden="true">
+        <div class="blackout-message">
+            <div class="blackout-rainbow" style="font-size: 1.2em;">You are</div>
+            <div class="blackout-rainbow" style="font-size: 1.5em;">EGOIST!!!</div>
+        </div>
+    </div>
+
+    <h1>🎰 柏青哥模擬器 <br><span style="font-size: 0.5em; color: #ffffff;">P ブルーロック (Blue Lock) 1/120 ライトver</span></h1>
+
+    <audio id="jackpot-media" src="https://files.catbox.moe/c442ny.mp4" style="display:none;" preload="auto"></audio>
+    <audio id="egoist-media" src="https://files.catbox.moe/v2faoo.mp4" style="display:none;" preload="auto"></audio>
+    <video id="video-7500" src="https://files.catbox.moe/ycq14q.mp4" style="display:none;" preload="auto" playsinline webkit-playsinline></video>
+    <video id="video-bl1500lt" src="https://files.catbox.moe/mx84vi.mp4" style="display:none;" preload="auto" playsinline webkit-playsinline></video>
 
     <div class="main-container">
         <div class="left-panel">
@@ -142,7 +385,6 @@
 
             <div style="margin-bottom: 15px;">
                 <button id="btn-play" onclick="startPlay()">▶️ 開始踢球</button>
-                
             </div>
 
             <div class="log-container" id="log-box"></div>
@@ -170,15 +412,307 @@
 
     <script>
         const sleep = ms => new Promise(r => setTimeout(r, ms));
-        
-        // 🌟 新增：影片播放控制系統 🌟
-        const rushMedia = document.getElementById("rush-media");
+
+        // 🌟 處理 1% 究極全回轉演出
+        async function playZenkaiten() {
+            const overlay = document.getElementById('zenkaiten-overlay');
+            const lyricsDiv = document.getElementById('zen-lyrics');
+            const numbersContainer = document.getElementById('zen-numbers-container');
+
+            overlay.style.display = 'flex';
+            void overlay.offsetWidth;
+            overlay.style.opacity = '1';
+
+            await sleep(3000);
+
+            if (ytReady && ytPlayer && typeof ytPlayer.playVideo === 'function') {
+                ytPlayer.unMute();
+                ytPlayer.setVolume(100);
+                ytPlayer.seekTo(0);
+                ytPlayer.playVideo();
+            } else {
+                addLog("⚠️ YouTube 播放失敗，請檢查", "color-fall");
+            }
+
+            numbersContainer.innerHTML = ''; 
+            let currentEl = document.createElement('div');
+            currentEl.className = 'zen-num zen-pos-center';
+            currentEl.innerText = "1 1 1";
+            numbersContainer.appendChild(currentEl);
+
+            let rolling = true;
+            let nextNum = 2;
+
+            const rollPromise = (async () => {
+                while (rolling) {
+                    await sleep(1600);
+                    if (!rolling) break; 
+                    
+                    let nextEl = document.createElement('div');
+                    nextEl.className = 'zen-num zen-pos-bottom'; 
+                    nextEl.innerText = `${nextNum} ${nextNum} ${nextNum}`;
+                    numbersContainer.appendChild(nextEl);
+
+                    void nextEl.offsetWidth; 
+
+                    let exitClass = (nextNum % 2 === 0) ? 'zen-pos-bottom' : 'zen-pos-top';
+                    currentEl.className = `zen-num ${exitClass}`;
+                    nextEl.className = 'zen-num zen-pos-center'; 
+
+                    setTimeout((el) => { if (el) el.remove(); }, 1200, currentEl);
+                    currentEl = nextEl;
+                    
+                    nextNum = nextNum >= 7 ? 1 : nextNum + 1;
+                }
+            })();
+
+            const lyricsData = [
+                { time: 5000, text: "熟れすぎた果実のように" },
+                { time: 9000, text: "潜りすぎた地下室のように" },
+                { time: 13000, text: "引き返せなくなったみたいだ" },
+                { time: 18000, text: "これはなんていう味？" },
+                { time: 22000, text: "いきさつが複雑すぎて" },
+                { time: 27000, text: "どこから話していいかわからない" },
+                { time: 32000, text: "僕のことをわかってほしいんだよ" },
+                { time: 37000, text: "これはなんていう味？" },
+                { time: 40500, text: "真っ暗闇はこわい" },
+                { time: 44000, text: "もう一歩も踏み出せないんだ" },
+                { time: 49000, text: "座りこんで地面についた手のひらはな" },
+                { time: 55000, text: "んだか冷たい" },
+                { time: 58000, text: "Numbness like a ginger" },
+                { time: 61000, text: "Numbness like a ginger" },
+                { time: 63000, text: "痛いの？違うよ" },
+                { time: 66000, text: "喉が渇いただけじゃないか" },
+                { time: 67500, text: "叶わない夢があっても" },
+                { time: 71000, text: "明けない夜があっても" },
+                { time: 73000, text: "いつかのどこかで答え合わせしようね" },
+                { time: 79000, text: "命はある" },
+                { time: 82000, text: "それっぽっちのことでも" },
+                { time: 85000, text: "おみやげになるから" }
+            ];
+
+            let startTime = Date.now();
+            for (let i = 0; i < lyricsData.length; i++) {
+                let waitTime = lyricsData[i].time - (Date.now() - startTime);
+                if (waitTime > 0) await sleep(waitTime);
+                
+                lyricsDiv.style.opacity = '0';
+                await sleep(500); 
+                
+                lyricsDiv.innerText = lyricsData[i].text;
+                lyricsDiv.style.opacity = '1';
+            }
+
+            let timeToStop = 85000 - (Date.now() - startTime);
+            if (timeToStop > 0) await sleep(timeToStop);
+
+            rolling = false; 
+            await sleep(800); 
+            
+            let finalEl = document.createElement('div');
+            finalEl.className = 'zen-num zen-pos-bottom'; 
+            finalEl.innerText = "7 7 7";
+            numbersContainer.appendChild(finalEl);
+            void finalEl.offsetWidth;
+            currentEl.className = 'zen-num zen-pos-top';
+            finalEl.className = 'zen-num zen-pos-center';
+            
+            setTimeout((el) => { if(el) el.remove(); }, 1200, currentEl);
+            currentEl = finalEl;
+            
+            await sleep(1000);
+            currentEl.style.transform = "scale(1.5)"; 
+
+            let timeToEnd = 90000 - (Date.now() - startTime);
+            if (timeToEnd > 0) await sleep(timeToEnd);
+            
+            lyricsDiv.style.opacity = '0';
+            overlay.style.transition = "opacity 2s ease-out";
+            overlay.style.opacity = '0';
+            
+            if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+                ytPlayer.pauseVideo();
+            }
+            
+            await sleep(2000);
+            overlay.style.display = 'none';
+        }
+
+        const ytScript = document.createElement('script');
+        ytScript.src = "https://www.youtube.com/iframe_api";
+        const firstScript = document.getElementsByTagName('script')[0];
+        firstScript.parentNode.insertBefore(ytScript, firstScript);
+
+        let ytPlayer;
+        let ytReady = false;
+        let ytUnlockRequested = false;
+        let ytAudioUnlocked = false;
+
+        function unlockYouTubeAudio() {
+            if (!ytReady || !ytPlayer || typeof ytPlayer.playVideo !== 'function' || ytAudioUnlocked) return;
+
+            ytPlayer.mute();
+            ytPlayer.playVideo();
+            ytAudioUnlocked = true;
+            setTimeout(() => {
+                ytPlayer.pauseVideo();
+                ytPlayer.seekTo(0);
+                ytPlayer.unMute();
+                ytPlayer.setVolume(100);
+            }, 500);
+        }
+
+        window.onYouTubeIframeAPIReady = function() {
+            ytPlayer = new YT.Player('yt-player', {
+                height: '1', width: '1', videoId: 'K-XH333Tofo',
+                playerVars: { 'autoplay': 0, 'controls': 0, 'start': 0, 'playsinline': 1, 'enablejsapi': 1 },
+                events: { 
+                    'onReady': () => { 
+                        ytReady = true; 
+                        if (ytUnlockRequested) unlockYouTubeAudio();
+                    } 
+                }
+            });
+        };
+
+        const jackpotMedia = document.getElementById("jackpot-media");
+        const egoistMedia = document.getElementById("egoist-media");
+        const video7500 = document.getElementById("video-7500");
+        const videoBL1500LT = document.getElementById("video-bl1500lt");
         let audioUnlocked = false;
+
+        // 🌟 處理 Blue Lock 129ver 動畫邏輯 (560無反應, 1120飛波, 1680爆Mon, 2800爆Mon+黑屏)
+        async function playBLRushAnim(payout) {
+            if (payout < 1120) return; // 560 冇動畫
+
+            const overlay = document.getElementById('bl-anim-overlay');
+            const cross = document.getElementById('bl-anim-cross');
+            const ball = document.getElementById('bl-anim-ball');
+            const shatter = document.getElementById('bl-anim-shatter');
+            const text = document.getElementById('bl-anim-text');
+
+            overlay.style.display = 'flex';
+            cross.style.animation = 'none'; ball.style.animation = 'none';
+            shatter.style.animation = 'none'; text.style.animation = 'none';
+            text.innerText = ''; text.style.display = 'none';
+
+            // 1. 藍色十字光
+            void cross.offsetWidth; 
+            cross.style.animation = 'blCrossAnim 1.2s ease-out forwards';
+            await sleep(800);
+
+            // 2. 足球飛出嚟
+            void ball.offsetWidth;
+            ball.style.animation = 'blBallAnim 0.9s ease-in forwards';
+            await sleep(850);
+
+            // 如果只係 1120，唔會爆 Mon，完結動畫
+            if (payout === 1120) {
+                overlay.style.display = 'none';
+                return;
+            }
+
+            // 3. 1680 以上：爆 Mon ＋ 觸發碎裂音效！
+            void shatter.offsetWidth;
+            shatter.style.animation = 'blShatterAnim 1.5s ease-out forwards';
+            playShatterSound();
+
+            // 4. 彩色數字慢慢變大
+            text.innerText = payout;
+            text.style.display = 'block';
+            void text.offsetWidth;
+            text.style.animation = 'blTextAnim 15s ease-in-out forwards';
+
+            await sleep(4000);
+            overlay.style.display = 'none';
+
+            // 5. 如果係 2800，觸發 Blackout 彩蛋
+            if (payout === 2800) {
+                await playEgoistBlackout();
+            }
+        }
+
+        function playEgoistBlackout() {
+            try {
+                if (window.audioCtx) {
+                    if (window.audioCtx.state === 'suspended') window.audioCtx.resume();
+                    const ctx = window.audioCtx;
+                    const osc1 = ctx.createOscillator(); const osc2 = ctx.createOscillator();
+                    const filter = ctx.createBiquadFilter(); const gainNode = ctx.createGain();
+                    osc1.type = 'sine'; osc1.frequency.setValueAtTime(200, ctx.currentTime); osc1.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 0.3);
+                    osc2.type = 'square'; osc2.frequency.setValueAtTime(150, ctx.currentTime); osc2.frequency.exponentialRampToValueAtTime(30, ctx.currentTime + 0.2);
+                    filter.type = 'lowpass'; filter.frequency.setValueAtTime(800, ctx.currentTime); filter.frequency.exponentialRampToValueAtTime(50, ctx.currentTime + 0.4);
+                    gainNode.gain.setValueAtTime(0.001, ctx.currentTime); gainNode.gain.linearRampToValueAtTime(1.0, ctx.currentTime + 0.05); gainNode.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.2);
+                    osc1.connect(gainNode); osc2.connect(filter); filter.connect(gainNode); gainNode.connect(ctx.destination);
+                    osc1.start(ctx.currentTime); osc2.start(ctx.currentTime); osc1.stop(ctx.currentTime + 1.2); osc2.stop(ctx.currentTime + 1.2);
+                }
+            } catch (e) {}
+
+            const b_overlay = document.getElementById("bl-blackout-overlay");
+            if (!b_overlay) return sleep(6000);
+            b_overlay.classList.remove("is-active");
+            void b_overlay.offsetWidth;
+            b_overlay.classList.add("is-active");
+            return sleep(6000).then(() => { b_overlay.classList.remove("is-active"); });
+        }
+
+        function playShatterSound() {
+            try {
+                if (window.audioCtx) {
+                    if (window.audioCtx.state === 'suspended') window.audioCtx.resume();
+                    const ctx = window.audioCtx;
+                    
+                    const osc = ctx.createOscillator();
+                    const gainOsc = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(150, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+                    gainOsc.gain.setValueAtTime(1, ctx.currentTime);
+                    gainOsc.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+                    osc.connect(gainOsc); gainOsc.connect(ctx.destination);
+                    osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.5);
+
+                    const bufferSize = ctx.sampleRate * 1; 
+                    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) { data[i] = Math.random() * 2 - 1; }
+                    const noise = ctx.createBufferSource();
+                    noise.buffer = buffer;
+                    const noiseFilter = ctx.createBiquadFilter();
+                    noiseFilter.type = 'highpass';
+                    noiseFilter.frequency.value = 2500;
+                    const gainNoise = ctx.createGain();
+                    gainNoise.gain.setValueAtTime(1, ctx.currentTime);
+                    gainNoise.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.8);
+                    
+                    noise.connect(noiseFilter); noiseFilter.connect(gainNoise); gainNoise.connect(ctx.destination);
+                    noise.start(ctx.currentTime);
+                }
+            } catch (e) {}
+        }
+
+        function playMediaAndWait(mediaElement) {
+            return new Promise((resolve) => {
+                if (!mediaElement) return resolve();
+                let isResolved = false;
+                const finish = () => {
+                    if (isResolved) return;
+                    isResolved = true;
+                    mediaElement.removeEventListener('ended', finish);
+                    mediaElement.removeEventListener('error', finish);
+                    resolve();
+                };
+                mediaElement.currentTime = 0;
+                mediaElement.addEventListener('ended', finish);
+                mediaElement.addEventListener('error', finish);
+                mediaElement.play().catch(() => finish());
+                setTimeout(finish, 10000); 
+            });
+        }
 
         function playVideoPopupAndWait(mediaElement) {
             return new Promise((resolve) => {
                 if (!mediaElement) return resolve();
-
                 let isResolved = false;
                 const finish = () => {
                     if (isResolved) return;
@@ -188,36 +722,24 @@
                     mediaElement.style.display = "none";
                     resolve();
                 };
-
                 mediaElement.style.display = "block";
                 mediaElement.style.position = "fixed";
                 mediaElement.style.top = "50%";
                 mediaElement.style.left = "50%";
                 mediaElement.style.transform = "translate(-50%, -50%)";
                 mediaElement.style.zIndex = "10000";
-
                 mediaElement.style.width = "90vw";
                 mediaElement.style.maxWidth = "900px";
-                mediaElement.style.height = "auto";
-                mediaElement.style.aspectRatio = "16 / 26";
-                mediaElement.style.objectFit = "cover";
-                mediaElement.style.objectPosition = "top center";
-                mediaElement.style.backgroundColor = "#000";
                 mediaElement.style.border = "4px solid #00e5ff";
                 mediaElement.style.boxShadow = "0 0 40px rgba(0, 229, 255, 0.8)";
+                mediaElement.style.backgroundColor = "#000";
                 mediaElement.style.borderRadius = "10px";
-
+                
                 mediaElement.currentTime = 0;
                 mediaElement.addEventListener('ended', finish);
                 mediaElement.addEventListener('error', finish);
-
-                mediaElement.play().catch(e => {
-                    console.log("自動播放被阻擋或出錯", e);
-                    finish();
-                });
-
-                // 防卡死：50秒後強制結束播放
-                setTimeout(finish, 50000);
+                mediaElement.play().catch(() => finish());
+                setTimeout(finish, 180000); 
             });
         }
 
@@ -237,52 +759,69 @@
                     addLog(`現在回轉數: ${this.session_spins}`, "color-normal");
                 }
 
-                // 通常時 大当り確率: 1/120.1
-                if (Math.random() < (1 / 120.1)) {
-                    addLog(`\n[${this.session_spins} 回轉] 🎯 FEVER 當選！`, "color-hit");
+                let roll = Math.random();
 
-                    let roll = Math.random();
+                // 🎯 1/120.1 図柄揃い (記者会見成功含む)
+                if (roll < (1 / 120.1)) {
+                    await this.normal_result_zugara();
+                    return true;
+                }
+                // ⚡ 1/594 記者会見失敗 (ハズレ・140玉) -> 合算 1/99.9
+                else if (roll < (1 / 120.1) + (1 / 594)) {
+                    addLog(`\n[${this.session_spins} 回轉] 🎤 記者会見 発生！`, "color-charge");
+                    addLog(`⏳ 昇格期待度 約19.8%...`, "color-normal");
+                    await sleep(2000);
 
-                    // 🌟 1% -> 700個 + RUSH 直行 (全回轉) 🌟
-                    if (roll < 0.01) {
-                        addLog("🌈 1%の奇跡！ 全回轉 SPECIAL FEVER (700玉)！", "color-ultimate");
-                        this.session_payout += 700;
-                        this.session_rush_count = 1;
-                        updateUI();
-                        
-                        // 播放全回轉影片
-                        addLog(`🎵 播放全回転動畫中... 請稍候`, "color-music");
-                        await playVideoPopupAndWait(rushMedia);
-                        
-                        await sleep(500);
-                        await this.play_rush();
-                    } 
-                    // 5% -> 140個 + RUSH 直行
-                    else if (roll < 0.06) {
-                        addLog("🔥 記者会見 成功！ (140玉)", "color-hit");
-                        this.session_payout += 140;
-                        this.session_rush_count = 1;
-                        updateUI();
-                        
-                        await sleep(1000);
-                        await this.play_rush();
-                    }
-                    // 94% -> 210個 + 頂上決戦
-                    else {
-                        addLog("⚽ FEVER (210玉獲得)！", "color-normal");
-                        this.session_payout += 210;
-                        this.session_rush_count = 1;
-                        updateUI();
-                        
-                        await sleep(1000);
-                        await this.play_choujou_kessen();
-                    }
+                    this.session_payout += 140;
+                    addLog("💀 記者会見失敗... 2R (140玉) 獲得 (通常終了)", "color-fall");
+                    updateUI();
+                    this.record_history();
                     return true;
                 }
                 return false;
             }
 
-            // 頂上決戦 (突破率 約57%)
+            async normal_result_zugara() {
+                let roll = Math.random();
+
+                // 🌈 1% -> 700個 + RUSH 直行 (3・7図柄揃い 全回轉)
+                if (roll < 0.01) {
+                    this.session_payout += 700;
+                    addLog(`\n[${this.session_spins} 回轉] 🎯 3・7図柄揃い當選！！！`, "color-hit");
+                    await playZenkaiten();
+                    addLog("🌈 奇跡の覚醒！全回転 SPECIAL FEVER (700玉) 獲得！", "color-ultimate");
+                    updateUI();
+                    addLog("🔥 世界一のストライカーへ！ エゴイストBATTLE 直行！", "color-rush");
+                    await sleep(1000);
+                    await this.play_rush();
+                }
+                // 🎤 5% -> 140個 + RUSH 直行 (記者会見演出成功)
+                else if (roll < 0.06) {
+                    this.session_payout += 140;
+                    addLog(`\n[${this.session_spins} 回轉] 🎤 記者会見 発生！`, "color-charge");
+                    addLog(`⏳ 昇格期待度 約19.8%...`, "color-normal");
+                    await sleep(2000);
+                    addLog("✨ 記者会見大成功！！ 2R (140玉) 獲得！", "color-ultimate");
+                    updateUI();
+                    addLog("🔥 世界一のストライカーへ！ エゴイストBATTLE 突入！", "color-rush");
+                    await sleep(1000);
+                    await this.play_rush();
+                }
+                // ⚽ 94% -> 210個 + 頂上決戦
+                else {
+                    this.session_payout += 210;
+                    addLog(`\n[${this.session_spins} 回轉] 🎯 図柄揃い當選！！！`, "color-hit");
+                    addLog("⚽ 激アツ！ FEVER (210玉) 獲得！", "color-hit");
+                    addLog(`🎵 播放專屬音效 (Egoist.mp4) 中... 請稍候`, "color-music");
+                    await playMediaAndWait(egoistMedia);
+                    updateUI();
+
+                    await sleep(800);
+                    await this.play_choujou_kessen();
+                }
+            }
+
+            // 頂上決戦 (実質大当り1/39.1・転落1/55 -> 突破率 約57%)
             async play_choujou_kessen() {
                 addLog(`\n===== ⚔️ 頂上決戦 開始 =====`, "color-normal");
                 this.state = "CHOUJOU";
@@ -294,22 +833,30 @@
                     spin++;
                     document.getElementById("ui-spins").innerText = `頂上決戦: ${spin}回転`;
 
-                    // 先抽當選 (1/39.1)
-                    if (Math.random() < (1 / 39.1)) {
-                        addLog(`\n🎉 凛に勝利！！ 頂上決戦突破！ (${spin}回転目)`, "color-hit");
-                        
-                        let payout = this.draw_rush_payout();
-                        this.session_payout += payout;
-                        this.session_rush_count += 1;
-                        updateUI();
-                        
-                        await sleep(1500);
-                        await this.play_rush();
-                        break; 
-                    } 
-                    // 再抽転落 (1/55)
-                    else if (Math.random() < (1 / 55)) {
-                        addLog(`\n💀 敗北... 通常へ戻る (${spin}回転目)`, "color-fall");
+                    let r = Math.random();
+
+                    // 1. エゴイストアタック発生 (約1/31)
+                    if (r < (1 / 31)) {
+                        addLog(`\n⚡ [頂上決戦 ${spin}回転] 潔がボール奪取！ エゴイストアタック発生！！`, "color-charge");
+                        await sleep(600);
+
+                        // トータル成功率 約79% (1/3.1 × 4回転 = 1 - (2.1/3.1)^4 ≒ 78.92%)
+                        if (Math.random() < 0.7892) {
+                            this.session_rush_count += 1;
+                            addLog(`🎉 凛に勝利！！ 頂上決戦突破！ (${spin}回転目)`, "color-hit");
+                            await this.resolve_egoist_attack_payout();
+                            await sleep(1000);
+                            await this.play_rush();
+                            break;
+                        } else {
+                            addLog(`⚡ エゴイストアタック失敗！ 出玉なしで頂上決戦継続！`, "color-charge");
+                            spin = 0;
+                            await sleep(600);
+                        }
+                    }
+                    // 2. 転落小当り (約1/55)
+                    else if (r < (1 / 31) + (1 / 55)) {
+                        addLog(`\n💀 凛に敗北... 通常へ戻る (${spin}回転目)`, "color-fall");
                         addLog(`💰 本次總出玉: ${this.session_payout} 玉`);
                         this.state = "NORMAL";
                         this.record_history();
@@ -319,9 +866,9 @@
                 }
             }
 
-            // エゴイストバトル (継続率 約72%)
+            // エゴイストBATTLE (実質大当り1/39.1・転落1/100 -> 継続率 約72%)
             async play_rush() {
-                addLog(`\n===== 🔥 エゴイストバトル 開始 =====`, "color-rush");
+                addLog(`\n===== 🔥 エゴイストBATTLE 開始 =====`, "color-rush");
                 this.state = "RUSH";
                 updateUI();
                 let spin = 0;
@@ -329,25 +876,32 @@
                 while (this.state === "RUSH") {
                     await sleep(40);
                     spin++;
-                    document.getElementById("ui-spins").innerText = `BATTLE: ${spin}回転`;
+                    document.getElementById("ui-spins").innerText = `BATTLE中: ${spin}回転`;
 
-                    // 先抽當選 (1/39.1)
-                    if (Math.random() < (1 / 39.1)) {
-                        this.session_rush_count += 1;
-                        addLog(`\n⚽ GOAL！！ (${spin}回転目) (總 ${this.session_rush_count}連)`, "color-hit");
+                    let r = Math.random();
 
-                        let payout = this.draw_rush_payout();
-                        this.session_payout += payout;
-                        
-                        addLog(`💰 累積出玉: ${this.session_payout} 玉`);
-                        spin = 0; // 重置轉數
+                    // 1. エゴイストアタック発生 (約1/31)
+                    if (r < (1 / 31)) {
+                        addLog(`\n⚡ [BATTLE ${spin}回転] 潔がボール奪取！ エゴイストアタック発生！！`, "color-charge");
+                        await sleep(600);
+
+                        // トータル成功率 約79% (成功時 1/31 × 0.7892 = 実質 1/39.1)
+                        if (Math.random() < 0.7892) {
+                            this.session_rush_count += 1;
+                            addLog(`🎉 BATTLE勝利！！ GOAL！！ (${spin}回転目)`, "color-hit");
+                            await this.resolve_egoist_attack_payout();
+                        } else {
+                            addLog(`⚡ エゴイストアタック失敗！ 出玉なしでエゴイストBATTLE継続！`, "color-charge");
+                        }
+
+                        spin = 0;
                         updateUI();
-                        await sleep(1000);
-                    } 
-                    // 再抽転落 (1/100)
-                    else if (Math.random() < (1 / 100)) {
-                        addLog(`\n💀 ボールを奪われた... 転落 (${spin}回転目)`, "color-fall");
-                        addLog(`📈 總連莊數: ${this.session_rush_count}連 (含初當)`);
+                        await sleep(800);
+                    }
+                    // 2. 転落小当り (約1/100)
+                    else if (r < (1 / 31) + (1 / 100)) {
+                        addLog(`\n💀 ボールを奪われた... 転落 (${spin}回転目) BATTLE敗北`, "color-fall");
+                        addLog(`📈 總連莊數: ${this.session_rush_count + 1}連 (含初當)`);
                         addLog(`💰 最終出玉: ${this.session_payout} 玉`);
 
                         this.state = "NORMAL";
@@ -358,53 +912,80 @@
                 }
             }
 
-            // 右打ち中 出玉抽選 (エゴストラライム 無限Loop搭載)
-            draw_rush_payout() {
-                let total = 0;
-                let loop = true;
-                let isEgoistTime = false;
-
-                while (loop) {
-                    let r = Math.random();
-                    
-                    // 1% 觸發 エゴストラライム (+2240玉並強制再抽一次)
-                    if (r < 0.01) {
-                        total += 2240;
-                        addLog(`⚡ エゴストラライム発動！！ +2240玉 (継続確定)`, "color-ultimate");
-                        isEgoistTime = true;
-                    } 
-                    // 12% -> 1680玉
-                    else if (r < 0.13) {
-                        total += 1680;
-                        if (isEgoistTime) addLog(`💥 追撃 1680玉！`); else addLog(`💥 1680玉獲得！`, "color-hit");
-                        loop = false;
-                    } 
-                    // 37% -> 1120玉
-                    else if (r < 0.50) {
-                        total += 1120;
-                        if (isEgoistTime) addLog(`✨ 追撃 1120玉！`); else addLog(`✨ 1120玉獲得`, "color-hit");
-                        loop = false;
-                    } 
-                    // 50% -> 560玉
-                    else {
-                        total += 560;
-                        if (isEgoistTime) addLog(`💧 追撃 560玉`); else addLog(`💧 560玉獲得`, "color-normal");
-                        loop = false;
-                    }
-                }
-
-                if (isEgoistTime) {
-                    addLog(`🌈 限界突破！ 一撃合計 ${total}玉 獲得！！！`, "color-ultimate");
-                }
-                
-                return total;
+            // 右打ち中 出玉抽選 (560:50% / 1120:37% / 1680:12% / 2800+α:1%)
+            roll_single_rush_payout() {
+                let r = Math.random();
+                if (r < 0.01) return 2800;
+                if (r < 0.13) return 1680;
+                if (r < 0.50) return 1120;
+                return 560;
             }
 
-            // 🛡️ 本地紀錄
+            async resolve_egoist_attack_payout() {
+                let payout = this.roll_single_rush_payout();
+
+                // 播放專屬動畫 (560無反應, 1120飛波, 1680爆Mon, 2800爆Mon+黑屏)
+                await playBLRushAnim(payout);
+
+                // 1% -> 2800玉＋α Loop
+                if (payout === 2800) {
+                    addLog(`2800だけじゃ、終われない！！！！！！！！`, "color-ultimate");
+                    addLog(`🎵 播放專屬動畫 (7500.mp4) 中... 請稍候`, "color-music");
+                    await playVideoPopupAndWait(video7500);
+
+                    let extra_payout = 2800;
+                    let loop_active = true;
+
+                    while (loop_active) {
+                        await sleep(600);
+                        let loop_payout = this.roll_single_rush_payout();
+
+                        await playBLRushAnim(loop_payout);
+
+                        if (loop_payout === 2800) {
+                            extra_payout += 2800;
+                            addLog(`🔥 エゴストラタイム継続！ ＋2800玉 (計 ${extra_payout}玉)`, "color-ultimate");
+                        } else if (loop_payout === 1680) {
+                            extra_payout += 1680;
+                            addLog(`💥 エゴストラタイム終了！ ＋1680玉 (計 ${extra_payout}玉)`, "color-ultimate");
+                            loop_active = false;
+                        } else if (loop_payout === 1120) {
+                            extra_payout += 1120;
+                            addLog(`⚡ エゴストラタイム終了！ ＋1120玉 (計 ${extra_payout}玉)`, "color-rush");
+                            loop_active = false;
+                        } else {
+                            extra_payout += 560;
+                            addLog(`⚽ エゴストラタイム終了！ ＋560玉 (計 ${extra_payout}玉)`, "color-hit");
+                            loop_active = false;
+                        }
+                    }
+                    this.session_payout += extra_payout;
+                    addLog(`💰 累積出玉: ${this.session_payout} 玉`);
+                } else {
+                    if (payout === 1680) addLog(`🔥 嫌だ！俺は俺のゴールで！勝ちたい！ 1680玉獲得 !!`, "color-ultimate");
+                    else if (payout === 1120) addLog(`⚡ 俺はストライカーだ！ 1120玉獲得`, "color-rush");
+                    else addLog(`⚽ ゴールゴルゴルゴル！ 560玉獲得`, "color-hit");
+
+                    this.session_payout += payout;
+                    addLog(`💰 累積出玉: ${this.session_payout} 玉`);
+                    this.check_and_play_media(payout);
+                }
+                updateUI();
+            }
+
+            check_and_play_media(payout) {
+                if (payout >= 1120) {
+                    if (jackpotMedia.paused || jackpotMedia.ended) {
+                        jackpotMedia.currentTime = 0;
+                        jackpotMedia.play().catch(() => {});
+                    }
+                }
+            }
+
             record_history() {
                 this.history.unshift({
                     spins: this.session_spins,
-                    rush: this.session_rush_count,
+                    rush: this.session_rush_count > 0 ? this.session_rush_count + 1 : 1,
                     payout: this.session_payout
                 });
 
@@ -466,13 +1047,18 @@
             btnPlay.disabled = true;
             if(btnReset) btnReset.disabled = true;
 
-            // 🌟 確保音訊及影片解鎖 🌟
             if (!audioUnlocked) {
-                rushMedia.load(); 
+                if (!window.audioCtx) window.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                jackpotMedia.load();
+                egoistMedia.load();
+                video7500.load();
+                videoBL1500LT.load();
+                ytUnlockRequested = true;
+                unlockYouTubeAudio();
                 audioUnlocked = true;
             }
 
-            addLog("\n=== エゴイスト 開始 ===", "color-hit");
+            addLog("\n=== キックオフ ===", "color-hit");
 
             while (isPlaying) {
                 let hit = await game.play_normal();
@@ -498,21 +1084,27 @@
             logBox.innerHTML = "";
             renderHistoryTable([]);
             updateUI();
-            
-            // 🌟 重置影片 🌟
-            rushMedia.pause();
-            rushMedia.currentTime = 0;
-            rushMedia.style.display = "none";
-            
+
+            jackpotMedia.pause();
+            jackpotMedia.currentTime = 0;
+
+            egoistMedia.pause();
+            egoistMedia.currentTime = 0;
+
+            video7500.pause();
+            video7500.currentTime = 0;
+            video7500.style.display = "none";
+
+            videoBL1500LT.pause();
+            videoBL1500LT.currentTime = 0;
+            videoBL1500LT.style.display = "none";
+
             addLog("遊戲紀錄已重置。", "color-normal");
             btnPlay.innerText = "▶️ 開始踢球";
         }
     </script>
-    
-    <!-- 引入 Firebase 外掛 -->
     <script src="hall-shared.js"></script>
     <script src="plugin.js"></script>
-<!-- 🌟 置底懸浮廣告區塊 🌟 -->
-    
 </body>
+
 </html>
