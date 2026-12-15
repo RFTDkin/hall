@@ -200,7 +200,7 @@
 
         class SaoPhantomBullet {
             constructor() {
-                // 例：通常営業配分（設定1: 45% / 設定2: 30% / 設定4: 15% / 設定5: 7% / 設定6: 3%）
+                // 通常営業配分（設定1: 45% / 設定2: 30% / 設定4: 15% / 設定5: 7% / 設定6: 3%）
                 const r = Math.random();
                 if (r < 0.45) this.setting = 1;
                 else if (r < 0.75) this.setting = 2;
@@ -380,11 +380,16 @@
             // 特化ZONE: Phantom BREAK vsキリト (60% 1500継続 / 1% 300継続 / 39% 300獲得後BoB FINALSへ)
             async play_zone_kirito() {
                 this.state = "RUSH";
+                let zonePayout = 0;
                 addLog(`\n===== ⚡ Phantom BREAK vsキリト 突入 =====`, "color-lt");
                 await sleep(600);
 
                 while (this.state === "RUSH") {
-                    if (this.checkComplete()) return;
+                    if (this.session_payout >= 95000) {
+                        addLog(`📊 【特化ZONE「vsキリト」終了】 合計上乗せ出玉: +${zonePayout} 個`, "color-hit");
+                        this.checkComplete();
+                        return;
+                    }
                     document.getElementById("ui-spins").innerText = `特化ZONE: vsキリト`;
                     await sleep(600);
 
@@ -393,15 +398,19 @@
 
                     if (r < 0.60) {
                         this.session_payout += 1500;
+                        zonePayout += 1500;
                         addLog(`🔥 シノン勝利！ +1500個獲得 (特化継続 / 總 ${this.session_rush_count}連)`, "color-hit");
                         updateUI();
                     } else if (r < 0.61) {
                         this.session_payout += 300;
+                        zonePayout += 300;
                         addLog(`⚡ 追撃継続！ +300個獲得 (特化継続 / 總 ${this.session_rush_count}連)`, "color-lt");
                         updateUI();
                     } else {
                         this.session_payout += 300;
+                        zonePayout += 300;
                         addLog(`🎯 決着！ +300個獲得 → 上位LT「BoB FINALS」へ移行！(總 ${this.session_rush_count}連)`, "color-rush");
+                        addLog(`📊 【特化ZONE「vsキリト」終了】 合計上乗せ出玉: +${zonePayout} 個`, "color-hit");
                         updateUI();
                         await sleep(600);
                         if (!this.checkComplete()) {
@@ -470,12 +479,20 @@
 
             // 上位特化ZONE: Phantom BREAK vsデス・ガン
             // 60% 1500継続（うち約1/6で最上位特化ZONE「ジ・エンド」昇格）/ 1% 300継続 / 39% 300獲得後BoB FINALSへ
-            async play_zone_death_gun() {
+            async play_zone_death_gun(zoneStats = { totalPayout: 0, reachedTheEnd: false }) {
                 addLog(`\n===== 💀 Phantom BREAK vsデス・ガン 突入 =====`, "color-ultimate");
                 await sleep(600);
 
                 while (this.state === "RUSH") {
-                    if (this.checkComplete()) return;
+                    if (this.session_payout >= 95000) {
+                        if (zoneStats.reachedTheEnd) {
+                            addLog(`📊 【特化ZONE終了（vsデス・ガン ＋ ジ・エンド合算）】 合計上乗せ出玉: +${zoneStats.totalPayout} 個`, "color-hit");
+                        } else {
+                            addLog(`📊 【特化ZONE「vsデス・ガン」終了】 合計上乗せ出玉: +${zoneStats.totalPayout} 個`, "color-hit");
+                        }
+                        this.checkComplete();
+                        return;
+                    }
                     document.getElementById("ui-spins").innerText = `特化ZONE: vsデス・ガン`;
                     await sleep(600);
 
@@ -484,16 +501,17 @@
 
                     if (r < 0.60) {
                         this.session_payout += 1500;
+                        zoneStats.totalPayout += 1500;
                         addLog(`🔥 vsデス・ガン 勝利！ +1500個獲得 (總 ${this.session_rush_count}連)`, "color-hit");
                         updateUI();
 
-                        if (!this.checkComplete()) {
+                        if (this.session_payout < 95000) {
                             addLog(`🎲 【ジ・エンド昇格抽選 (1/6)】 抽選中...`, "color-lt");
                             await sleep(600);
                             if (Math.random() < (1 / 6)) {
                                 addLog(`🎯 1/6 当選！！ 最上位特化ZONE「Phantom BREAK ジ・エンド」昇格！！`, "color-ultimate");
                                 await sleep(600);
-                                await this.play_zone_the_end();
+                                await this.play_zone_the_end(zoneStats);
                                 return;
                             } else {
                                 addLog(`❌ 1/6 ハズレ（vsデス・ガン継続）`, "color-normal");
@@ -501,11 +519,18 @@
                         }
                     } else if (r < 0.61) {
                         this.session_payout += 300;
+                        zoneStats.totalPayout += 300;
                         addLog(`⚡ 追撃継続！ +300個獲得 (特化継続 / 總 ${this.session_rush_count}連)`, "color-lt");
                         updateUI();
                     } else {
                         this.session_payout += 300;
+                        zoneStats.totalPayout += 300;
                         addLog(`🎯 攻防決着！ +300個獲得 → BoB FINALS へ復帰！(總 ${this.session_rush_count}連)`, "color-lt");
+                        if (zoneStats.reachedTheEnd) {
+                            addLog(`📊 【特化ZONE終了（vsデス・ガン ＋ ジ・エンド合算）】 合計上乗せ出玉: +${zoneStats.totalPayout} 個`, "color-hit");
+                        } else {
+                            addLog(`📊 【特化ZONE「vsデス・ガン」終了】 合計上乗せ出玉: +${zoneStats.totalPayout} 個`, "color-hit");
+                        }
                         updateUI();
                         return;
                     }
@@ -513,12 +538,17 @@
             }
 
             // 最上位特化ZONE: Phantom BREAK ジ・エンド (60% 1500継続 / 1% 300継続 / 39% 300獲得後vsデス・ガンへ)
-            async play_zone_the_end() {
+            async play_zone_the_end(zoneStats = { totalPayout: 0, reachedTheEnd: true }) {
+                zoneStats.reachedTheEnd = true;
                 addLog(`\n===== 👑 Phantom BREAK ジ・エンド 突入 =====`, "color-ultimate");
                 await sleep(600);
 
                 while (this.state === "RUSH") {
-                    if (this.checkComplete()) return;
+                    if (this.session_payout >= 95000) {
+                        addLog(`📊 【特化ZONE終了（vsデス・ガン ＋ ジ・エンド合算）】 合計上乗せ出玉: +${zoneStats.totalPayout} 個`, "color-hit");
+                        this.checkComplete();
+                        return;
+                    }
                     document.getElementById("ui-spins").innerText = `最上位ZONE: ジ・エンド`;
                     await sleep(600);
 
@@ -527,20 +557,21 @@
 
                     if (r < 0.60) {
                         this.session_payout += 1500;
+                        zoneStats.totalPayout += 1500;
                         addLog(`👑 シノン狙撃成功！ +1500個獲得 (ジ・エンド継続 / 總 ${this.session_rush_count}連)`, "color-ultimate");
                         updateUI();
                     } else if (r < 0.61) {
                         this.session_payout += 300;
+                        zoneStats.totalPayout += 300;
                         addLog(`⚡ 追撃継続！ +300個獲得 (ジ・エンド継続 / 總 ${this.session_rush_count}連)`, "color-lt");
                         updateUI();
                     } else {
                         this.session_payout += 300;
+                        zoneStats.totalPayout += 300;
                         addLog(`💥 相撃ち！ +300個獲得 →「vsデス・ガン」へ移行！(總 ${this.session_rush_count}連)`, "color-hit");
                         updateUI();
                         await sleep(600);
-                        if (!this.checkComplete()) {
-                            await this.play_zone_death_gun();
-                        }
+                        await this.play_zone_death_gun(zoneStats);
                         return;
                     }
                 }
