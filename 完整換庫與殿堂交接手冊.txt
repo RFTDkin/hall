@@ -242,3 +242,5 @@ function renderHallOfFameSeason(seasonKey) {
 
 第四步：鎖死舊場 p-hall-v4
 推完 index.html 上 GitHub 並確認新場運作正常後，返去 p-hall-v4 嘅 Realtime Database ➔ 「ルール」 改成 ".read": false, ".write": false 並按 「公開」 封場，Season 3 就正式開始！
+
+

@@ -225,14 +225,115 @@ https://RFTDkin.github.io/*
 
 
 
-        <a href="cafeterrace_heroine.html" class="machine-card" style="border-color: #ff4081;">
-            <div>
-                <h3 class="machine-title" style="color: #ff4081;">e女神のカフェテラス ヒロインsコレクション</h3>
-                <div class="machine-spec">
-                    女神ジャッジ: 1/39 → 1/2 → 攻略1/16<br>
-                    LT突入率: 48% (7500個+ST10回転) / 非突入でも4500or6000個<br>
-                    <span style="color:#ffea00;">右打ち中は67%が4500個!! 継続率約70%!!</span>
-                </div>
-            </div>
-            <div class="play-btn">▶️ 遊技開始 (PLAY)</div>
-        </a>
+原rules
+
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "users": {
+      ".read": true,
+      ".indexOn": ["balance", "daily_profit", "username"],
+      
+      "$uid": {
+        ".write": "auth != null && (auth.uid == $uid || auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1')",
+        ".validate": "auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || (!data.exists() && newData.child('balance').val() <= 100000 && newData.child('balance').val() >= 0) || (data.exists() && newData.exists() && newData.child('balance').val() >= data.child('balance').val() - 200000 && (newData.child('balance').val() <= data.child('balance').val() || (newData.child('daily_spins').val() >= 1 && newData.child('daily_profit').val() <= 400000 + (newData.child('daily_spins').val() * 3000) && (newData.child('balance').val() - data.child('balance').val()) - (newData.child('daily_profit').val() - (data.child('daily_profit').exists() ? data.child('daily_profit').val() : 0)) <= 1 && (newData.child('balance').val() - data.child('balance').val()) - (newData.child('daily_profit').val() - (data.child('daily_profit').exists() ? data.child('daily_profit').val() : 0)) >= -1)))",
+        
+        "last_sync": { ".validate": "newData.isNumber() || !newData.exists()" },
+        "username": { ".validate": "auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || (newData.isString() && (!data.exists() || newData.val() === data.val()))" },
+        "balance": { ".validate": "auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || (newData.isNumber() && (!data.exists() || newData.val() - data.val() <= 400000))" },
+        "daily_spins": { ".validate": "auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || (newData.isNumber() && (!data.exists() || newData.val() === 0 || (newData.val() >= data.val() && newData.val() - data.val() <= 500)))" },
+        "daily_profit": { ".validate": "auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || !newData.exists() || (newData.isNumber() && (newData.val() === 0 || !data.exists() || newData.val() - data.val() <= 400000))" },
+        "last_date": { ".validate": "newData.isString() || !newData.exists()" },
+        "has_completed": { ".validate": "newData.isBoolean() || !newData.exists()" },
+        "max_allowed_spins": { ".validate": "newData.isNumber() || !newData.exists()" },
+        "is_vip": { ".validate": "auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || (!data.exists() && newData.val() === false) || (data.exists() && newData.val() === data.val())" },
+        "title_hell": { ".validate": "newData.isBoolean() || !newData.exists()" },
+        "title_godpull": { ".validate": "newData.isBoolean() || !newData.exists()" },
+        "title_runthrough": { ".validate": "newData.isBoolean() || !newData.exists()" },
+        "title_bl_legend": { ".validate": "newData.isBoolean() || !newData.exists()" },
+        "title_egoist": { ".validate": "newData.isBoolean() || !newData.exists()" },
+        "title_ghoul_legend": { ".validate": "newData.isBoolean() || !newData.exists()" },
+        "title_ghoul_charge": { ".validate": "newData.isBoolean() || !newData.exists()" },
+        "title_lycoris_legend": { ".validate": "newData.isBoolean() || !newData.exists()" },
+        "title_mushoku_legend": { ".validate": "newData.isBoolean() || !newData.exists()" },
+        "title_sao_hero": { ".validate": "newData.isBoolean() || !newData.exists()" },
+        "title_sao_staycool": { ".validate": "newData.isBoolean() || !newData.exists()" },
+        "equipped_title": { ".validate": "newData.isString() || !newData.exists()" },
+        "single_hell_count": { ".validate": "newData.isNumber() || !newData.exists()" },
+        "runthrough_count": { ".validate": "newData.isNumber() || !newData.exists()" }
+      }
+    },
+
+    "machine_rankings": {
+      ".read": true,
+      "$machineName": {
+        ".indexOn": ["payout"],
+        "$recordId": {
+          ".write": "auth != null && (auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || (!data.exists() && newData.exists()))",
+          "uid": { ".validate": "auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || newData.val() === auth.uid" },
+          "user": { ".validate": "auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || (newData.isString() && newData.val() === root.child('users/' + auth.uid + '/username').val())" },
+          "payout": { ".validate": "newData.isNumber() && newData.val() >= 10000 && newData.val() <= 130000" },
+          "date": { ".validate": "newData.isString()" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    "community_requests": {
+      ".read": true,
+      ".indexOn": ["timestamp"],
+      "$messageId": {
+        ".write": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid || auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1')"
+      }
+    },
+
+    "server_records": {
+      ".read": true,
+      "max_hamari": {
+        ".write": "auth != null && (auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || (newData.exists() && (!data.exists() || newData.child('spins').val() > data.child('spins').val())))",
+        "user": { ".validate": "auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || (newData.isString() && newData.val() === root.child('users/' + auth.uid + '/username').val())" },
+        "spins": { ".validate": "newData.isNumber() && newData.val() <= 15000" },
+        "machine": { ".validate": "newData.isString()" },
+        "date": { ".validate": "newData.isString() || !newData.exists()" }
+      },
+      "daily_best": {
+        ".write": "auth != null && (auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || (newData.exists() && (!data.exists() || newData.child('date').val() !== data.child('date').val() || newData.child('payout').val() > data.child('payout').val())))",
+        "uid": { ".validate": "auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || newData.val() === auth.uid" },
+        "user": { ".validate": "auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || (newData.isString() && newData.val() === root.child('users/' + auth.uid + '/username').val())" },
+        "payout": { ".validate": "newData.isNumber() && newData.val() >= 10000 && newData.val() <= 130000" },
+        "machine": { ".validate": "newData.isString() || !newData.exists()" },
+        "date": { ".validate": "newData.isString()" },
+        "processed": { ".validate": "newData.isBoolean()" }
+      },
+      "daily_bests_log": {
+        "$dateKey": {
+          ".write": "auth != null && (auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || (newData.exists() && (!data.exists() || newData.child('payout').val() > data.child('payout').val())))",
+          "uid": { ".validate": "auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || newData.val() === auth.uid" },
+          "user": { ".validate": "auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || (newData.isString() && newData.val() === root.child('users/' + auth.uid + '/username').val())" },
+          "payout": { ".validate": "newData.isNumber() && newData.val() >= 10000 && newData.val() <= 130000" },
+          "machine": { ".validate": "newData.isString() || !newData.exists()" },
+          "date": { ".validate": "newData.isString()" },
+          "processed": { ".validate": "newData.isBoolean()" }
+        }
+      },
+      "hall_of_fame": {
+        ".write": "auth != null && auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1'"
+      },
+      "hall_summary": {
+        ".write": "auth != null && (auth.uid == 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1' || !data.exists() || (now - data.child('updated_at').val()) >= 540000)",
+        "updated_at": { ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000" },
+        "date": { ".validate": "newData.isString()" },
+        "total_balance": { ".validate": "newData.isNumber()" },
+        "daily_profit": { ".validate": "newData.isNumber()" },
+        "worst_uid": { ".validate": "newData.isString()" },
+        "worst_daily_profit": { ".validate": "newData.isNumber()" },
+        "top10_rich": { ".validate": true },
+        "top10_poor": { ".validate": true },
+        "users_subset": { ".validate": true },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

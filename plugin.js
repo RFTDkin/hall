@@ -2,6 +2,12 @@
 // パチンコ全能プラグイン V29 (ランキング称号・プロフィール完全対応版)
 // ==========================================
 
+Object.defineProperty(Math, 'random', {
+    value: Math.random.bind(Math),
+    writable: false,
+    configurable: false
+});
+
 const firebaseConfig = window.HallShared.firebaseConfig;
 
 // 👇 🌟 加入呢個 JST 強制轉換函數 🌟 👇
