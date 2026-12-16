@@ -1338,12 +1338,16 @@ setTimeout(() => {
 
                 const isHeavyMachine = heavyMachinePages.has(pageName) || /(?:399|437|487|499|999|1394|北斗|無職転生|EDENS|SEED|転生したらスライム|takt|タクト|魔女と野獣|うたわれるもの|戦国乙女|牙狼|キン肉マン|カフェテラス|バキ|大工の源さん|シンフォギア|BASTARD|にゃんこ大戦争|シャングリラ)/i.test(machineTitle);
 
-                const isRealRushEnter = /(RUSH|IMPACT MODE|BATTLE|LT|右打ち).*?(突入|直行|開始)/.test(translatedText) && !/チャレンジ|JUDGE|CZ|非突入|失敗/.test(translatedText);
+                const isRealRushEnter = /(RUSH|IMPACT MODE|BATTLE|LT|右打ち|玖千ノ宴).*?(突入|直行|開始)/.test(translatedText) && !/チャレンジ|JUDGE|CZ|非突入|失敗/.test(translatedText);
 
                 // ✨ 神の引き
                 if (isRealRushEnter && actualSpins === 1 && isHeavyMachine) {
                     titleDb.ref('users/' + uid).update({ title_godpull: true });
                     window._lastLoggedSpins = 0;
+                    if (!window._godpull_awarded) {
+                        window._godpull_awarded = true;
+                        window.alert("🎉 伝説の称号【✨ 神の引き】を獲得しました！\nプロフィールから装備できます！");
+                    }
                 }
 
                 // ⚡ 駆け抜け王
