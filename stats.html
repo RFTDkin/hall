@@ -747,6 +747,15 @@
             <div class="progress-text" id="garo12-prog">待機中...</div>
         </div>
 
+        <div class="machine-card" id="card-garo13" style="border-top: 5px solid #ffb300;">
+            <h3 class="machine-title">e牙狼13</h3>
+            <div class="stat-row"><span class="stat-label">平均初当り回転:</span><span class="stat-value val-spins" id="garo13-spins">---</span></div>
+            <div class="stat-row"><span class="stat-label">平均獲得出玉:</span><span class="stat-value val-payout" id="garo13-payout">---</span></div>
+            <div class="stat-row"><span class="stat-label">最大一撃出玉:</span><span class="stat-value val-max" id="garo13-max">---</span></div>
+            <div class="stat-row"><span class="stat-label">プレイヤー累計収支:</span><span class="stat-value val-profit" id="garo13-profit">---</span></div>
+            <div class="progress-text" id="garo13-prog">待機中...</div>
+        </div>
+
         <div class="machine-card tag-sao_senkou" id="card-sao_senkou" style="border-top: 5px solid #ff4081;">
             <h3 class="machine-title">e SAO 〜閃光の軌跡〜</h3>
             <div class="stat-row"><span class="stat-label">平均初当り回転:</span><span class="stat-value val-spins" id="sao_senkou-spins">---</span></div>
@@ -5286,6 +5295,65 @@
             return { spins, payout, nextPhantomMode };
         }
 
+        function simGaro13() {
+            let spins = 0, payout = 0;
+            let mode = "NORMAL";
+
+            while (mode === "NORMAL") {
+                spins++;
+                if (Math.random() >= (1 / 349)) continue;
+
+                // 初当りの80%は図柄揃い（約1/437）、20%はガロチャージ（約1/1749）。
+                if (Math.random() < 0.80) {
+                    payout += 1000;
+                    mode = Math.random() < 0.50 ? "LT" : "UTAGE";
+                } else {
+                    // ガロチャージの2%は1500個+LTへ昇格。
+                    if (Math.random() < 0.02) {
+                        payout += 1500;
+                        mode = "LT";
+                    } else {
+                        payout += 300;
+                        mode = "UTAGE";
+                    }
+                }
+            }
+
+            while (mode !== "END" && payout < 95000) {
+                if (mode === "LT") {
+                    let hit = false;
+                    for (let i = 0; i < 130; i++) {
+                        if (Math.random() < (1 / 95.1)) { hit = true; break; }
+                    }
+                    if (!hit) {
+                        mode = "UTAGE";
+                        continue;
+                    }
+
+                    // LT当選後は保留2個を各1/3.8で抽選。
+                    let reserveHits = 0;
+                    if (Math.random() < (1 / 3.8)) reserveHits++;
+                    if (Math.random() < (1 / 3.8)) reserveHits++;
+                    payout += reserveHits === 2 ? 7500 : reserveHits === 1 ? 6000 : 1500;
+                } else {
+                    let hit = false;
+                    for (let i = 0; i < 40; i++) {
+                        if (Math.random() < (1 / 199)) { hit = true; break; }
+                    }
+                    if (!hit) { mode = "END"; continue; }
+
+                    const r = Math.random();
+                    // LTへ入るのは9000個当選の約33%（全当選の14.2%）のみ。
+                    if (r < 0.142) { payout += 9000; mode = "LT"; }
+                    else if (r < 0.430) { payout += 9000; mode = "UTAGE"; }
+                    else if (r < 0.433) { payout += 1500; mode = "UTAGE"; }
+                    else if (r < 0.886) { payout += 1000; mode = "UTAGE"; }
+                    else { payout += 300; mode = "UTAGE"; }
+                }
+            }
+            return { spins, payout };
+        }
+
         function simGarupan() {
             let spins = 0, payout = 0;
 
@@ -5525,6 +5593,7 @@
             await runMachineSim('eightysix', simEightySix, 1000 / 20, iterations);
             await runMachineSim('otome7', simOtome7, 1000 / 17, iterations);
             await runMachineSim('garo12', simGaro12, 1000 / 17, iterations);
+            await runMachineSim('garo13', simGaro13, 1000 / 16, iterations);
             await runMachineSim('sao_senkou', simSaoSenkou, 1000 / 17, iterations);
             await runMachineSim('tolove', simTolove, 1000 / 17, iterations); // 1000円=17回転 (預設)
             await runMachineSim('madoka3', simMadoka3, 1000 / 20, iterations);

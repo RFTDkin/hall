@@ -478,7 +478,8 @@ document.addEventListener("DOMContentLoaded", () => {
             "symphogear4": "eフィーバー戦姫絶唱シンフォギア4F",
             "azurlane2": "eアズールレーンTHE ANIMATION2",
             "accelworld": "eアクセル・ワールド",
-            "garupan": "eガールズ＆パンツァー最終章"
+            "garupan": "eガールズ＆パンツァー最終章",
+            "garo13": "e牙狼13 ハガネを継ぐ者"
         };
         
         let pathName = window.location.pathname.toLowerCase();
@@ -1330,7 +1331,7 @@ setTimeout(() => {
                     'bluelock.html', 'edens.html', 'ghoul399.html', 'ghoul999.html',
                     'hokuto10.html', 'hokuto11.html', 'mushoku.html', 'seed.html',
                     'slime.html', 'takt.html', 'majo.html', 'utaware.html',
-                    'fireforce2_399.html', 'otome7.html', 'garo12.html', 'kinnikuman.html',
+                    'fireforce2_399.html', 'otome7.html', 'garo12.html', 'garo13.html', 'kinnikuman.html',
                     'cafeterrace.html', 'cafeterrace_heroine.html', 'baki2.html', 'gensan2.html',
                     'symphogear4.html', 'bastard.html', 'nyanko.html', 'shangrila.html'
                 ]);
