@@ -886,7 +886,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let lastUI_spins = 0;
         let lastUI_payout = 0;
+        let lastPayoutTime = 0;
         let completeTriggeredThisRush = false;
+
 
         if (typeof window.updateUI === "function") {
             const originalUpdateUI = window.updateUI;
@@ -1005,6 +1007,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 if (payout_diff > 0) {
+                    const now = Date.now();
+                    const realPayout = (typeof game !== 'undefined')
+                        ? (typeof game.session_payout === 'number' ? game.session_payout : (typeof game.payout === 'number' ? game.payout : null))
+                        : null;
+                    const isDomTampered = (realPayout !== null && new_payout !== realPayout);
+                    if (payout_diff > 95000 || isDomTampered || (now - lastPayoutTime) < 300) {
+                        console.warn("異常派彩被攔截");
+                        lastUI_payout = new_payout;
+                        return;
+                    }
+                    lastPayoutTime = now;
                     let gain = payout_diff * exchangeRate;
                     currentWallet += gain;
                     sessionNetProfit += gain;
@@ -1014,8 +1027,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (needUpdateCloud) {
                     userData.balance = currentWallet;
                     userData.daily_profit = (userData.daily_profit || 0) + sessionNetProfit;
-                    userRef.update({ balance: currentWallet, daily_spins: userData.daily_spins, daily_profit: userData.daily_profit });
+                    let updatePayload = {
+                        balance: currentWallet,
+                        daily_spins: userData.daily_spins,
+                        daily_profit: userData.daily_profit
+                    };
+                    if (payout_diff > 0) {
+                        updatePayload.last_sync = firebase.database.ServerValue.TIMESTAMP;
+                    }
+                    userRef.update(updatePayload);
                 }
+
 
                 renderWallet();
                 lastUI_spins = new_spins;
