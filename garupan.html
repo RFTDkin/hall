@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【無料】eガールズ＆パンツァー最終章 | パチンコシミュレーター</title>
+    <meta name="machine-title" content="eガールズ＆パンツァー最終章">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #050a06;
+            color: #eeeeee;
+            text-align: center;
+            padding-bottom: 60px;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #66bb6a;
+            text-shadow: 0 0 15px rgba(102, 187, 106, 0.7);
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .main-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 20px;
+            flex-wrap: wrap;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .left-panel, .right-panel {
+            flex: 1;
+            min-width: 320px;
+        }
+        .left-panel { max-width: 500px; }
+        .right-panel { max-width: 400px; }
+
+        .stats-board {
+            background-color: #0d1a10;
+            border: 2px solid #4caf50;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-around;
+            font-size: 1.1em;
+            box-shadow: inset 0 0 15px rgba(76, 175, 80, 0.45);
+        }
+
+        .stat-item span {
+            display: block;
+            font-weight: bold;
+            color: #a5d6a7;
+            font-size: 1.3em;
+            margin-top: 5px;
+        }
+
+        /* TARGETING 4500 シナリオ表示欄 */
+        .scenario-board {
+            background-color: #0d1a10;
+            border: 1px solid #4caf50;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .scenario-title {
+            font-size: 0.9em;
+            color: #ffea00;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .scenario-cell {
+            background-color: #142618;
+            border: 1px solid #2e5936;
+            border-radius: 5px;
+            padding: 6px 2px;
+            font-size: 0.85em;
+        }
+
+        .scenario-cell.active-step {
+            border: 2px solid #ffea00;
+            background-color: #2e2600;
+            box-shadow: 0 0 8px rgba(255, 234, 0, 0.6);
+        }
+
+        .scenario-cell small {
+            display: block;
+            color: #9e9e9e;
+            font-size: 0.8em;
+            margin-bottom: 2px;
+        }
+
+        .val-4500 { color: #ff5252; font-weight: 900; }
+        .val-3000 { color: #ff9100; font-weight: bold; }
+        .val-1500 { color: #40c4ff; font-weight: bold; }
+
+        button {
+            background: linear-gradient(180deg, #43a047 0%, #1b5e20 100%);
+            color: white;
+            border: 1px solid #81c784;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+            transition: transform 0.1s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #66bb6a;
+        }
+
+        button:disabled {
+            background: #142618;
+            border-color: #444;
+            color: #777;
+            cursor: not-allowed;
+            transform: scale(1);
+            box-shadow: none;
+        }
+
+        .log-container {
+            background-color: #000000;
+            border: 1px solid #43a047;
+            border-radius: 5px;
+            height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+            text-align: left;
+            font-family: 'Courier New', Courier, monospace;
+            line-height: 1.5;
+        }
+
+        .log-entry { margin: 5px 0; }
+        .color-rush { color: #ff9100; font-weight: bold; text-shadow: 0 0 5px #ff9100; }
+        .color-hit { color: #66bb6a; font-weight: bold; text-shadow: 0 0 5px #66bb6a; }
+        .color-normal { color: #bdbdbd; }
+        .color-ultimate { color: #ffea00; font-weight: 900; text-shadow: 0 0 15px #ffea00; font-size: 1.1em; }
+        .color-fall { color: #757575; font-weight: bold; }
+
+        .data-lamp-container {
+            background-color: #0d1a10;
+            border: 3px solid #43a047;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 0 15px rgba(67, 160, 71, 0.5);
+        }
+
+        .data-lamp-title {
+            color: #81c784;
+            margin-top: 0;
+            margin-bottom: 15px;
+            text-align: center;
+            font-family: 'Courier New', Courier, monospace;
+            text-shadow: 0 0 5px #81c784;
+            letter-spacing: 2px;
+        }
+
+        table.data-lamp {
+            width: 100%;
+            border-collapse: collapse;
+            color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        table.data-lamp th,
+        table.data-lamp td {
+            border: 1px solid #2e5936;
+            padding: 10px 5px;
+            text-align: center;
+        }
+
+        table.data-lamp th {
+            background-color: #1b3821;
+            color: #81c784;
+            font-size: 0.9em;
+        }
+
+        table.data-lamp tr:nth-child(even) { background-color: #112415; }
+        table.data-lamp td.hit-spins { color: #ffeb3b; font-weight: bold; }
+        table.data-lamp td.hit-rush { color: #00e676; font-weight: bold; }
+        table.data-lamp td.hit-payout { color: #66bb6a; }
+        .empty-row { color: #444 !important; }
+    </style>
+    <link rel="stylesheet" href="mobile.css">
+    <link rel="stylesheet" href="hall-titles.css">
+</head>
+
+<body>
+
+    <h1>🎰 パチンコシミュレーター <br><span style="font-size: 0.5em; color: #ffffff;">eガールズ＆パンツァー最終章</span></h1>
+
+    <div class="main-container">
+        <div class="left-panel">
+            <div class="stats-board">
+                <div class="stat-item">當前轉數 <span id="ui-spins">0</span></div>
+                <div class="stat-item">本次出玉 <span id="ui-payout">0</span></div>
+                <div class="stat-item">本次連莊 <span id="ui-rush">0</span></div>
+            </div>
+
+            <div class="scenario-board">
+                <div class="scenario-title" id="scenario-title">🎯 シナリオ: 待機中 (初回突入はALL4500濃厚)</div>
+                <div class="scenario-grid">
+                    <div class="scenario-cell" id="sc-step-1"><small>ST 1回転</small><span id="sc-val-1" class="val-4500">4500</span></div>
+                    <div class="scenario-cell" id="sc-step-2"><small>ST 2回転</small><span id="sc-val-2" class="val-4500">4500</span></div>
+                    <div class="scenario-cell" id="sc-step-3"><small>ST 3回転</small><span id="sc-val-3" class="val-4500">4500</span></div>
+                    <div class="scenario-cell" id="sc-step-4"><small>残保留</small><span id="sc-val-4" class="val-1500">1500</span></div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <button id="btn-play" onclick="startPlay()">▶️ 遊技開始</button>
+            </div>
+
+            <div class="log-container" id="log-box"></div>
+        </div>
+
+        <div class="right-panel">
+            <div class="data-lamp-container">
+                <h3 class="data-lamp-title">DATA LAMP (最近10次)</h3>
+                <table class="data-lamp">
+                    <thead>
+                        <tr>
+                            <th>前次</th>
+                            <th>當選回轉數</th>
+                            <th>連莊數</th>
+                            <th>獲得出玉</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-tbody">
+                        <tr>
+                            <td colspan="4" class="empty-row">- 無紀錄 -</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+        // シナリオ移行率は公開された確定値ではないため、現時点の推定値を使用。
+        const SCENARIO_LIST = [
+            { name: "BARどん底",    weight: 0.30, balls: [1500, 1500, 1500] },
+            { name: "革命鎮圧",     weight: 0.20, balls: [4500, 1500, 1500] },
+            { name: "知波単魂",     weight: 0.20, balls: [3000, 3000, 3000] },
+            { name: "高温サウナ",   weight: 0.20, balls: [4500, 3000, 1500] },
+            { name: "最強の挑戦者", weight: 0.10, balls: [4500, 4500, 4500] }
+        ];
+
+        class GarupanFinal {
+            constructor() {
+                this.state = "NORMAL";
+                this.session_spins = 0;
+                this.session_payout = 0;
+                this.session_rush_count = 0;
+                this.history = [];
+                this.currentScenario = SCENARIO_LIST[4];
+                this.activeStep = 0;
+            }
+
+            pick_scenario(isFirstSet) {
+                if (isFirstSet) return SCENARIO_LIST[4]; // 初回STは必ず「最強の挑戦者」
+                let r = Math.random();
+                let acc = 0;
+                for (let s of SCENARIO_LIST) {
+                    acc += s.weight;
+                    if (r < acc) return s;
+                }
+                return SCENARIO_LIST[4];
+            }
+
+            async play_normal() {
+                this.session_spins += 1;
+
+                if (this.session_spins % 100 === 0) {
+                    addLog(`現在回轉數: ${this.session_spins}`, "color-normal");
+                }
+
+                // 通常時大当り確率 1/159.8
+                if (Math.random() < (1 / 159.8)) {
+                    addLog(`\n[${this.session_spins} 回轉] 💥 大当り當選！`, "color-hit");
+
+                    let r = Math.random();
+                    let enterRush = true;
+
+                    if (r < 0.01) {
+                        this.session_payout += 1500;
+                        addLog("🌈 戦車道BONUS1500！ 1500玉獲得 ＋ LT「戦車道RUSH」直行！", "color-ultimate");
+                    } else if (r < 0.25) {
+                        this.session_payout += 300;
+                        addLog("🔥 戦車道BONUS チャレンジ成功！ 300玉獲得 ＋ LT「戦車道RUSH」突入！", "color-rush");
+                    } else {
+                        this.session_payout += 300;
+                        enterRush = false;
+                        addLog("💀 戦車道BONUS 敗北... 300玉獲得 (通常終了)", "color-normal");
+                    }
+
+                    updateUI();
+
+                    if (enterRush) {
+                        await this.play_rush();
+                    } else {
+                        this.record_history();
+                    }
+                    return true;
+                }
+                return false;
+            }
+
+            async play_rush() {
+                this.state = "RUSH";
+                let isFirstSet = true;
+                let st_remain = 4; // ST 3回転 + 残保留 1個
+                this.currentScenario = this.pick_scenario(isFirstSet);
+                this.activeStep = 1;
+
+                addLog(`\n===== 🎯 LT「戦車道RUSH」 (ST3回+残保留1個) 開始 =====`, "color-ultimate");
+                addLog(`📋 選択シナリオ：【${this.currentScenario.name}】 (${this.currentScenario.balls.join(' / ')} / 残保留1500)`, "color-ultimate");
+                updateUI();
+
+                while (this.state === "RUSH" && st_remain > 0) {
+                    await sleep(800);
+                    let current_spin = 5 - st_remain; // 1~3: ST, 4: 残保留
+                    this.activeStep = current_spin;
+                    updateScenarioBoard();
+
+                    if (st_remain > 1) {
+                        document.getElementById("ui-spins").innerText = `ST中: ${current_spin}/3`;
+                    } else {
+                        document.getElementById("ui-spins").innerText = `残保留: 1/1`;
+                        addLog(`⏳ ファイナルジャッジ (残保留 1回転目)...`, "color-normal");
+                    }
+
+                    // 右打ち実質大当り確率 1/3.4
+                    if (Math.random() < (1 / 3.4)) {
+                        this.session_rush_count += 1;
+                        let isReserve = st_remain === 1;
+                        let hitSpin = isReserve ? 1 : current_spin;
+                        let phaseName = isReserve ? '残保留' : 'ST';
+                        let addP = isReserve ? 1500 : this.currentScenario.balls[current_spin - 1];
+
+                        addLog(`\n🎉 [${phaseName} ${hitSpin}回転目] 當選！ (總 ${this.session_rush_count + 1}連)`, "color-hit");
+
+                        if (addP === 4500) {
+                            addLog("🌈 PANZER VOR MAX！ 4500玉獲得！", "color-ultimate");
+                        } else if (addP === 3000) {
+                            addLog("🔥 HYPER 戦車道BONUS！ 3000玉獲得！", "color-rush");
+                        } else {
+                            addLog("💥 戦車道BONUS！ 1500玉獲得！", "color-hit");
+                        }
+
+                        this.session_payout += addP;
+                        addLog(`💰 累積出玉: ${this.session_payout} 玉`);
+
+                        // 2連目以降は全5種シナリオから抽選
+                        isFirstSet = false;
+                        this.currentScenario = this.pick_scenario(false);
+                        addLog(`⚡ 戦車道RUSH 継続!! 次セット：【${this.currentScenario.name}】 (${this.currentScenario.balls.join(' / ')})`, this.currentScenario.name === "最強の挑戦者" ? "color-ultimate" : "color-rush");
+
+                        st_remain = 4; // ST 3 + 残保留 1 回復
+                        this.activeStep = 1;
+                        updateUI();
+                        await sleep(800);
+                    } else {
+                        st_remain--;
+                    }
+                }
+
+                if (st_remain === 0) {
+                    document.getElementById("ui-spins").innerText = `終了`;
+                    addLog("\n💀 決着... 戦車道RUSH終了", "color-fall");
+                    addLog(`📈 總連莊數: ${this.session_rush_count + 1}連 (含初當)`);
+                    addLog(`💰 最終出玉: ${this.session_payout} 玉`);
+                    this.state = "NORMAL";
+                    this.activeStep = 0;
+                    this.currentScenario = SCENARIO_LIST[4];
+                    this.record_history();
+                    updateUI();
+                }
+            }
+
+            record_history() {
+                this.history.unshift({
+                    spins: this.session_spins,
+                    rush: this.session_rush_count > 0 ? this.session_rush_count + 1 : 1,
+                    payout: this.session_payout
+                });
+
+                if (this.history.length > 10) this.history.pop();
+                renderHistoryTable(this.history);
+
+                this.session_spins = 0;
+                this.session_payout = 0;
+                this.session_rush_count = 0;
+            }
+        }
+
+        let game = new GarupanFinal();
+        let isPlaying = false;
+        const logBox = document.getElementById("log-box");
+        const btnPlay = document.getElementById("btn-play");
+        const historyTbody = document.getElementById("history-tbody");
+
+        function addLog(text, className = "") {
+            const div = document.createElement("div");
+            div.className = `log-entry ${className}`;
+            div.innerText = text;
+            logBox.appendChild(div);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function updateScenarioBoard() {
+            const titleEl = document.getElementById("scenario-title");
+            if (game.state === "RUSH") {
+                titleEl.innerText = `🎯 シナリオ: 【${game.currentScenario.name}】滞在！`;
+            } else {
+                titleEl.innerText = `🎯 シナリオ: 待機中 (初回突入はALL4500濃厚)`;
+            }
+
+            const vals = [...game.currentScenario.balls, 1500];
+            for (let i = 1; i <= 4; i++) {
+                const cell = document.getElementById(`sc-step-${i}`);
+                const valEl = document.getElementById(`sc-val-${i}`);
+                const b = vals[i - 1];
+                valEl.innerText = b;
+                valEl.className = `val-${b}`;
+                if (game.state === "RUSH" && game.activeStep === i) {
+                    cell.classList.add("active-step");
+                } else {
+                    cell.classList.remove("active-step");
+                }
+            }
+        }
+
+        function updateUI() {
+            if (game.state === "NORMAL") {
+                document.getElementById("ui-spins").innerText = game.session_spins;
+            }
+            document.getElementById("ui-payout").innerText = game.session_payout;
+            document.getElementById("ui-rush").innerText = game.session_rush_count;
+            updateScenarioBoard();
+        }
+
+        function renderHistoryTable(historyData) {
+            historyTbody.innerHTML = "";
+            if (historyData.length === 0) {
+                historyTbody.innerHTML = `<tr><td colspan="4" class="empty-row">- 無紀錄 -</td></tr>`;
+                return;
+            }
+
+            historyData.forEach((record, index) => {
+                const tr = document.createElement("tr");
+                let label = index === 0 ? "前回" : index === 1 ? "前々回" : `${index + 1}回前`;
+                tr.innerHTML = `
+                    <td>${label}</td>
+                    <td class="hit-spins">${record.spins}</td>
+                    <td class="hit-rush">${record.rush}</td>
+                    <td class="hit-payout">${record.payout}</td>
+                `;
+                historyTbody.appendChild(tr);
+            });
+        }
+
+        async function startPlay() {
+            if (isPlaying) return;
+            isPlaying = true;
+            btnPlay.disabled = true;
+
+            addLog("\n=== パンツァー・フォー！ ===", "color-hit");
+
+            while (isPlaying) {
+                let ended = await game.play_normal();
+                updateUI();
+
+                if (game.session_spins % 100 === 0 && game.state === "NORMAL") {
+                    await sleep(10);
+                }
+
+                if (ended) {
+                    isPlaying = false;
+                    break;
+                }
+            }
+
+            btnPlay.disabled = false;
+            btnPlay.innerText = "▶️ プレイ続行";
+        }
+    </script>
+    <script src="hall-shared.js"></script>
+    <script src="plugin.js"></script>
+
+</body>
+</html>

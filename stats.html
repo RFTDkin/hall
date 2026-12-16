@@ -1106,6 +1106,15 @@
             <div class="progress-text" id="sao_pb-prog">待機中...</div>
         </div>
 
+        <div class="machine-card" id="card-garupan" style="border-top: 5px solid #66bb6a;">
+            <h3 class="machine-title">eガールズ＆パンツァー最終章</h3>
+            <div class="stat-row"><span class="stat-label">平均初当り回転:</span><span class="stat-value val-spins" id="garupan-spins">---</span></div>
+            <div class="stat-row"><span class="stat-label">平均獲得出玉:</span><span class="stat-value val-payout" id="garupan-payout">---</span></div>
+            <div class="stat-row"><span class="stat-label">最大一撃出玉:</span><span class="stat-value val-max" id="garupan-max">---</span></div>
+            <div class="stat-row"><span class="stat-label">プレイヤー累計収支:</span><span class="stat-value val-profit" id="garupan-profit">---</span></div>
+            <div class="progress-text" id="garupan-prog">待機中...</div>
+        </div>
+
     </div>
 
     <script>
@@ -5277,6 +5286,58 @@
             return { spins, payout, nextPhantomMode };
         }
 
+        function simGarupan() {
+            let spins = 0, payout = 0;
+
+            function pickScenario(isFirst) {
+                if (isFirst) return [4500, 4500, 4500]; // 最強の挑戦者 (初回濃厚)
+                const r = Math.random();
+                // シナリオ移行率は公開された確定値ではないため、現時点の推定値を使用。
+                if (r < 0.30) return [1500, 1500, 1500]; // BARどん底 30%
+                if (r < 0.50) return [4500, 1500, 1500]; // 革命鎮圧 20%
+                if (r < 0.70) return [3000, 3000, 3000]; // 知波単魂 20%
+                if (r < 0.90) return [4500, 3000, 1500]; // 高温サウナ 20%
+                return [4500, 4500, 4500];                // 最強の挑戦者 10%
+            }
+
+            function runGarupanRush() {
+                let isFirstSet = true;
+                while (payout < 95000) {
+                    const scenario = pickScenario(isFirstSet);
+                    isFirstSet = false;
+                    let hit = false;
+
+                    for (let step = 1; step <= 4; step++) {
+                        if (Math.random() < (1 / 3.4)) {
+                            payout += (step <= 3) ? scenario[step - 1] : 1500;
+                            hit = true;
+                            break;
+                        }
+                    }
+                    if (!hit) break;
+                }
+                if (payout > 95000) payout = 95000;
+            }
+
+            while (true) {
+                spins++;
+                if (Math.random() < (1 / 159.8)) {
+                    const r = Math.random();
+                    if (r < 0.01) {
+                        payout += 1500;
+                        if (payout < 95000) runGarupanRush();
+                    } else if (r < 0.25) {
+                        payout += 300;
+                        if (payout < 95000) runGarupanRush();
+                    } else {
+                        payout += 300;
+                    }
+                    break;
+                }
+            }
+            return { spins, payout };
+        }
+
         async function runSaoPbCardSim(spinCost, iterations) {
             const card = document.getElementById('card-sao_pb');
             const elProg = document.getElementById('sao_pb-prog');
@@ -5502,6 +5563,8 @@
             await runMachineSim('shangrila', simShangrila, 1000 / 17, iterations);
             await runMachineSim('jigoku7500', simJigoku7500, 1000 / 33, iterations);
             await runSaoPbCardSim(1000 / 17, iterations);
+            await runMachineSim('garupan', simGarupan, 1000 / 17, iterations);
+            
 
             // 🌟 跑完之後，根據解鎖狀態更新按鈕文字 🌟
             btns.forEach(btn => btn.disabled = false);

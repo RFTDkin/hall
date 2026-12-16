@@ -477,7 +477,8 @@ document.addEventListener("DOMContentLoaded", () => {
             "gensan": "P 大工の源さん",
             "symphogear4": "eフィーバー戦姫絶唱シンフォギア4F",
             "azurlane2": "eアズールレーンTHE ANIMATION2",
-            "accelworld": "eアクセル・ワールド"
+            "accelworld": "eアクセル・ワールド",
+            "garupan": "eガールズ＆パンツァー最終章"
         };
         
         let pathName = window.location.pathname.toLowerCase();
