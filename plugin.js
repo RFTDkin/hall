@@ -917,16 +917,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (!spinEl || !payoutEl) return;
 
-                let isRushUI = spinEl.innerText.includes('中') || spinEl.innerText.includes('/') || spinEl.innerText.includes('残') || spinEl.innerText.includes('BATTLE') || spinEl.innerText.includes('RUSH') || spinEl.innerText.includes('ST');
+                let isLeftHandSpecial = spinEl.innerText.includes('CZ中') || spinEl.innerText.includes('宴中');
+                let isRushUI = !isLeftHandSpecial && (spinEl.innerText.includes('中') || spinEl.innerText.includes('/') || spinEl.innerText.includes('残') || spinEl.innerText.includes('BATTLE') || spinEl.innerText.includes('RUSH') || spinEl.innerText.includes('ST'));
 
                 let new_spins;
-                if (isRushUI) {
+                if (isLeftHandSpecial) {
+                    new_spins = lastUI_spins + 1;
+                } else if (isRushUI) {
                     new_spins = lastUI_spins;
                 } else {
                     let spinRawText = spinEl.innerText.replace(/,/g, '');
                     let matchSpins = spinRawText.match(/\d+/);
                     new_spins = matchSpins ? parseInt(matchSpins[0]) : 0;
                 }
+
 
                 let new_payout = parseInt(payoutEl.innerText.replace(/,/g, '')) || 0;
                 let new_rush = rushEl ? (parseInt(rushEl.innerText.replace(/,/g, '')) || 0) : 0;

@@ -5338,6 +5338,7 @@
                 } else {
                     let hit = false;
                     for (let i = 0; i < 40; i++) {
+                        spins++;
                         if (Math.random() < (1 / 199)) { hit = true; break; }
                     }
                     if (!hit) { mode = "END"; continue; }
@@ -5593,7 +5594,7 @@
             await runMachineSim('eightysix', simEightySix, 1000 / 20, iterations);
             await runMachineSim('otome7', simOtome7, 1000 / 17, iterations);
             await runMachineSim('garo12', simGaro12, 1000 / 17, iterations);
-            await runMachineSim('garo13', simGaro13, 1000 / 16, iterations);
+            await runMachineSim('garo13', simGaro13, 1000 / 17, iterations);
             await runMachineSim('sao_senkou', simSaoSenkou, 1000 / 17, iterations);
             await runMachineSim('tolove', simTolove, 1000 / 17, iterations); // 1000円=17回転 (預設)
             await runMachineSim('madoka3', simMadoka3, 1000 / 20, iterations);

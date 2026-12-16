@@ -301,8 +301,10 @@
                     await sleep(150);
                     this.session_spins++; // CZ中も回転数に含む
                     document.getElementById("ui-spins").innerText = `CZ中: ${i}/10`;
+                    updateUI(); // 👈 新增呢行，令 CZ 每一轉即時扣錢
 
                     if (Math.random() < (1 / 25.5)) {
+
                         addLog(`🎉 [CZ ${i}回転目] 成功！！`, "color-hit");
                         this.state = "NORMAL";
                         return true;
