@@ -1,0 +1,106 @@
+    // 【查詢用】搵目標玩家嘅 UID 同所有紀錄（純讀取，唔會改任何資料）
+    (async () => {
+    const keyword = "GGGGGG".toLowerCase(); // 👈 改成你要查嘅名（支援部分關鍵字）
+    const db = firebase.database();
+
+    const [uSnap, rSnap, sSnap] = await Promise.all([
+        db.ref('users').once('value'),
+        db.ref('machine_rankings').once('value'),
+        db.ref('server_records').once('value')
+    ]);
+
+    const users = uSnap.val() || {};
+    const matchedUsers = Object.entries(users)
+        .filter(([uid, u]) => (u.username || '').toLowerCase().includes(keyword))
+        .map(([uid, u]) => ({
+        UID: uid,
+        username: u.username,
+        balance: Math.round(u.balance || 0),
+        daily_spins: u.daily_spins || 0,
+        max_allowed_spins: u.max_allowed_spins || 4000,
+        daily_profit: Math.round(u.daily_profit || 0),
+        last_date: u.last_date || '',
+        has_completed: !!u.has_completed,
+        is_vip: !!u.is_vip
+        }));
+
+    console.log("=== 1. 符合嘅用戶資料 (複製 UID 去 Firebase 刪除) ===");
+    console.table(matchedUsers);
+
+    const rankings = rSnap.val() || {};
+    const matchedRanks = [];
+    for (const [machine, recs] of Object.entries(rankings)) {
+        for (const [recId, rec] of Object.entries(recs || {})) {
+        if ((rec.user || '').toLowerCase().includes(keyword) || matchedUsers.some(m => m.UID === rec.uid)) {
+            matchedRanks.push({
+            machine,
+            recId,
+            uid: rec.uid || '(舊紀錄無UID)',
+            user: rec.user,
+            payout: rec.payout,
+            date: rec.date
+            });
+        }
+        }
+    }
+    console.log("=== 2. 符合嘅機種出玉排行榜紀錄 ===");
+    console.table(matchedRanks);
+
+    console.log("=== 3. server_records (今日一撃王 / 最大ハマリ) ===", sSnap.val());
+    })();
+
+
+
+### 刪除
+yxplOUCedJdOxFb3iImjZB0Vjk03
+
+// 【刪除用】確認係外掛先好執行！填入目標 UID 一鍵清走 DB 資料
+(async () => {
+  const TARGET_UID = "貼上你要刪嘅UID"; // 👈 貼上目標 UID
+  const db = firebase.database();
+
+  await db.ref(`users/${TARGET_UID}`).remove();
+
+  const rSnap = await db.ref('machine_rankings').once('value');
+  const rankings = rSnap.val() || {};
+  const updates = {};
+  for (const [machine, recs] of Object.entries(rankings)) {
+    for (const [recId, rec] of Object.entries(recs || {})) {
+      if (rec.uid === TARGET_UID) {
+        updates[`machine_rankings/${machine}/${recId}`] = null;
+      }
+    }
+  }
+  if (Object.keys(updates).length > 0) {
+    await db.ref().update(updates);
+  }
+  console.log(`✅ 已清除 UID: ${TARGET_UID} 嘅 users 同排行榜紀錄（記得去 Firebase Authentication 刪埋帳號）`);
+})();
+
+
+##連埋排行榜刪除
+
+(async () => {
+  const TARGET_NAME = "Tony4";
+  const db = firebase.database();
+  const uids = new Set();
+
+  const uSnap = await db.ref('users').once('value');
+  for (const [uid, data] of Object.entries(uSnap.val() || {})) {
+    if (data && data.username === TARGET_NAME) {
+      uids.add(uid);
+      await db.ref(`users/${uid}`).remove();
+      console.log(`🗑️ 已刪除 users/${uid} (${TARGET_NAME})`);
+    }
+  }
+
+  const rSnap = await db.ref('machine_rankings').once('value');
+  for (const [machine, recs] of Object.entries(rSnap.val() || {})) {
+    for (const [recId, rec] of Object.entries(recs || {})) {
+      if (rec && (uids.has(rec.uid) || rec.user === TARGET_NAME)) {
+        await db.ref(`machine_rankings/${machine}/${recId}`).remove();
+      }
+    }
+  }
+  console.log('✅ Tony4 清理完成（記得去 Firebase Authentication 刪埋帳號）');
+})();

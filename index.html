@@ -784,7 +784,7 @@
         </a>
         <a href="sao.html" class="machine-card" style="border-color: #ffca28;">
             <div>
-                <h3 class="machine-title" style="color: #ffca28;">P ソードアート・オンライン 夜空</h3>
+                <h3 class="machine-title" style="color: #ffca28;">P SAOソードアート・オンライン 夜空</h3>
                 <div class="machine-spec">大当り確率: 1/199.9<br>RUSHシステム: ST突破型<br><span style="color:#ff5252;">WoU:
                         40%でSWORD DRIVE発動！</span></div>
             </div>
@@ -2279,12 +2279,18 @@
             tbody.innerHTML = html;
             
             const totalPages = Math.ceil(filteredRankingArray.length / RANKING_PER_PAGE) || 1;
+            const isFirst = rankingCurrentPage === 1;
+            const isLast = rankingCurrentPage === totalPages;
             document.getElementById('ranking-page-info').innerText = `${rankingCurrentPage} / ${totalPages}`;
-            document.getElementById('ranking-btn-prev').disabled = rankingCurrentPage === 1;
-            document.getElementById('ranking-btn-next').disabled = rankingCurrentPage === totalPages;
-            
-            document.getElementById('ranking-btn-prev').style.opacity = rankingCurrentPage === 1 ? '0.5' : '1';
-            document.getElementById('ranking-btn-next').style.opacity = rankingCurrentPage === totalPages ? '0.5' : '1';
+            document.getElementById('ranking-btn-first').disabled = isFirst;
+            document.getElementById('ranking-btn-prev').disabled = isFirst;
+            document.getElementById('ranking-btn-next').disabled = isLast;
+            document.getElementById('ranking-btn-last').disabled = isLast;
+
+            document.getElementById('ranking-btn-first').style.opacity = isFirst ? '0.5' : '1';
+            document.getElementById('ranking-btn-prev').style.opacity = isFirst ? '0.5' : '1';
+            document.getElementById('ranking-btn-next').style.opacity = isLast ? '0.5' : '1';
+            document.getElementById('ranking-btn-last').style.opacity = isLast ? '0.5' : '1';
         }
 
         function changeRankingPage(dir) {
@@ -2294,6 +2300,13 @@
             if (rankingCurrentPage > totalPages) rankingCurrentPage = totalPages;
             renderGlobalRankingPage();
         }
+
+        function goToRankingPage(target) {
+            const totalPages = Math.ceil(filteredRankingArray.length / RANKING_PER_PAGE) || 1;
+            rankingCurrentPage = (target === 'last') ? totalPages : Math.min(Math.max(1, target), totalPages);
+            renderGlobalRankingPage();
+        }
+
 
         function searchRanking() {
             const keyword = document.getElementById('search-ranking-input').value.toLowerCase();
@@ -2695,11 +2708,14 @@
             </div>
 
             <!-- 分頁控制 -->
-            <div style="padding: 10px; background: #161b22; border-top: 1px solid #30363d; display: flex; justify-content: center; align-items: center; gap: 15px;">
-                <button id="ranking-btn-prev" onclick="changeRankingPage(-1)" style="background: #21262d; color: #fff; border: 1px solid #30363d; padding: 6px 15px; border-radius: 4px; cursor: pointer;">◀ 前へ</button>
-                <span id="ranking-page-info" style="font-weight: bold; color: #8b949e;">1 / 1</span>
-                <button id="ranking-btn-next" onclick="changeRankingPage(1)" style="background: #21262d; color: #fff; border: 1px solid #30363d; padding: 6px 15px; border-radius: 4px; cursor: pointer;">次へ ▶</button>
+            <div style="padding: 10px; background: #161b22; border-top: 1px solid #30363d; display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <button id="ranking-btn-first" onclick="goToRankingPage(1)" style="background: #21262d; color: #fff; border: 1px solid #30363d; padding: 6px 12px; border-radius: 4px; cursor: pointer;">≪ 最初</button>
+                <button id="ranking-btn-prev" onclick="changeRankingPage(-1)" style="background: #21262d; color: #fff; border: 1px solid #30363d; padding: 6px 12px; border-radius: 4px; cursor: pointer;">◀ 前へ</button>
+                <span id="ranking-page-info" style="font-weight: bold; color: #8b949e; min-width: 55px; text-align: center;">1 / 1</span>
+                <button id="ranking-btn-next" onclick="changeRankingPage(1)" style="background: #21262d; color: #fff; border: 1px solid #30363d; padding: 6px 12px; border-radius: 4px; cursor: pointer;">次へ ▶</button>
+                <button id="ranking-btn-last" onclick="goToRankingPage('last')" style="background: #21262d; color: #fff; border: 1px solid #30363d; padding: 6px 12px; border-radius: 4px; cursor: pointer;">最後 ≫</button>
             </div>
+
 
             <!-- 🌟 登入玩家專屬排名 Footer (固定在最底) 🌟 -->
             <div id="my-rank-footer" style="padding: 15px 20px; background: linear-gradient(180deg, #111 0%, #000 100%); border-top: 3px solid #ffca28; text-align: left; box-shadow: 0 -5px 15px rgba(0,0,0,0.8);">
