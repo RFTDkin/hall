@@ -512,8 +512,8 @@
                         addLog(`\n[${this.session_spins} 回轉] 💧 図柄揃い (300玉)... 通常へ`, "color-normal");
                         this.session_payout += 300;
                         addLog(`💰 本次總出玉: ${this.session_payout} 玉`);
-                        this.record_history();
                         updateUI();
+                        this.record_history();
                     }
                     return true;
                 } 
@@ -897,7 +897,7 @@
 
             addLog("\n=== LINK START ===", "color-hit");
 
-            while (isPlaying) {
+                        while (isPlaying && !document.getElementById('spin-limit-overlay')) {
                 let hit = await game.play_normal();
                 updateUI();
 
@@ -906,14 +906,16 @@
                 }
 
                 if (hit) {
-                    isPlaying = false;
                     break;
                 }
             }
 
-            btnPlay.disabled = false;
-            if(btnReset) btnReset.disabled = false;
-            btnPlay.innerText = "▶️ 繼續打玉";
+            isPlaying = false;
+            if (!document.getElementById('spin-limit-overlay')) {
+                btnPlay.disabled = false;
+                if (btnReset) btnReset.disabled = false;
+                btnPlay.innerText = "▶️ 繼續打玉";
+            }
         }
 
         function resetGame() {

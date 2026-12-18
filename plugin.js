@@ -992,6 +992,7 @@ document.addEventListener("DOMContentLoaded", () => {
             window.updateUI = function () {
                 const todayStr = getJSTDate().toDateString();
                 if (userData.last_date !== todayStr) {
+                    const hadPendingBalance = pendingSync;
                     if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
                     pendingSync = false;
                     pendingHasPayout = false;
@@ -1000,7 +1001,16 @@ document.addEventListener("DOMContentLoaded", () => {
                     userData.daily_spins = 0;
                     userData.daily_profit = 0;
                     userData.last_date = todayStr;
-                    userRef.update({ daily_spins: 0, daily_profit: 0, last_date: todayStr });
+                    const rolloverPayload = { daily_spins: 0, daily_profit: 0, last_date: todayStr };
+                    if (hadPendingBalance) {
+                        rolloverPayload.balance = currentWallet;
+                        if (currentWallet > lastSyncedBalance) {
+                            rolloverPayload.last_sync = firebase.database.ServerValue.TIMESTAMP;
+                        }
+                    }
+                    userRef.update(rolloverPayload).then(() => {
+                        if (hadPendingBalance) lastSyncedBalance = currentWallet;
+                    });
 
                     
                     let playBtn = document.getElementById("btn-play");
@@ -1197,6 +1207,62 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (userData.daily_spins >= userData.max_allowed_spins) disableMachine();
             };
         }
+
+        // 🌟 萬能防吞錢補丁：攔截機台嘅 record_history()，防止先清零後 updateUI() 吞錢／漏扣轉
+        function installRecordHistoryGuard() {
+            if (typeof game === 'undefined' || !game) return;
+            const proto = Object.getPrototypeOf(game);
+            const target = (proto && proto !== Object.prototype && typeof proto.record_history === 'function')
+                ? proto
+                : (typeof game.record_history === 'function' ? game : null);
+            if (!target || target._recordHistoryGuarded) return;
+            target._recordHistoryGuarded = true;
+
+            const origRecordHistory = target.record_history;
+            target.record_history = function (...args) {
+                const curPayout = typeof this.session_payout === 'number' ? this.session_payout
+                    : (typeof this.payout === 'number' ? this.payout : 0);
+                const curSpins = typeof this.session_spins === 'number' ? this.session_spins
+                    : (typeof this.spins === 'number' ? this.spins : 0);
+
+                const spinEl = document.getElementById("ui-spins");
+                const spinTxt = spinEl ? spinEl.innerText : "";
+                const isLeftHandSpecial = spinTxt.includes('CZ中') || spinTxt.includes('宴中');
+                const isRushUI = !isLeftHandSpecial && (
+                    spinTxt.includes('中') || spinTxt.includes('/') || spinTxt.includes('残') ||
+                    spinTxt.includes('BATTLE') || spinTxt.includes('RUSH') || spinTxt.includes('ST')
+                );
+
+                const needSyncPayout = curPayout > lastUI_payout;
+                const needSyncSpins = !isRushUI && !isLeftHandSpecial && curSpins > lastUI_spins;
+
+                if (needSyncPayout && isLeftHandSpecial) {
+                    // 避免喺 CZ中 / 宴中 狀態下重行 updateUI() 多扣 1 轉，淨係補返未入數嘅出玉
+                    const diff = curPayout - lastUI_payout;
+                    if (diff > 0 && diff <= 130000) {
+                        const gain = diff * exchangeRate;
+                        currentWallet += gain;
+                        userData.balance = currentWallet;
+                        userData.daily_profit = (userData.daily_profit || 0) + gain;
+                        lastUI_payout = curPayout;
+                        if (curPayout > window.latest_payout_for_share) {
+                            window.latest_payout_for_share = curPayout;
+                        }
+                        scheduleCloudSync(true);
+                        renderWallet();
+                    }
+                } else if ((needSyncPayout || needSyncSpins) && typeof window.updateUI === "function") {
+                    try {
+                        window.updateUI();
+                    } catch (e) {
+                        console.warn("record_history 補結算被攔截:", e);
+                    }
+                }
+
+                return origRecordHistory.apply(this, args);
+            };
+        }
+        installRecordHistoryGuard();
 
         function getShareText(payout, rushCount) {
             const compText = payout >= 95000 ? "\n🎉【完成全機種挑戰！】🎉" : "";
