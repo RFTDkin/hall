@@ -466,6 +466,7 @@ document.addEventListener("DOMContentLoaded", () => {
             "majo": "P 魔女と野獣",
             "unicorn": "P ガンダムユニコーン2",
             "ginpara": "P ギンギラパラダイス",
+            "iseleve_gyakuten": "eいせれべ 逆転劇への道ver",
             "ise": "P いせれべ",
             "eighty": "P 86 -エイティシックス-",
             "madoka": "P まどか☆マギカ",
@@ -504,6 +505,7 @@ document.addEventListener("DOMContentLoaded", () => {
         else if (pageText.includes("魔女と野獣")) spinCost = 1000 / 28;
         else if (pageText.includes("ユニコーン2") && !pageText.includes("129Ver")) spinCost = 1000 / 30;
         else if (pageText.includes("ギンパラ")) spinCost = 1000 / 22;
+        else if (pageText.includes("逆転劇への道")) spinCost = 1000 / 25;
         else if (pageText.includes("いせれべ")) spinCost = 1000 / 27;
         else if (pageText.includes("エイティシックス")) spinCost = 1000 / 20;
         else if (pageText.includes("まどか☆マギカ")) spinCost = 1000 / 20;
@@ -749,8 +751,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         fetchRankingsAndUsers();
 
-        // 🌟 清理多餘排行榜數據 (加入「今日紀錄免死金牌」) 🌟
+        // 🌟 清理多餘排行榜數據 (僅限管理員執行，避免一般玩家彈權限警告及浪費下載流量) 🌟
         function cleanupMachineRankings(mName) {
+            if (!auth.currentUser || auth.currentUser.uid !== 'C0Vb4j4rJnZ2KUoxktP1N3eTqAk1') return;
             const ref = db.ref('machine_rankings/' + mName);
             ref.once('value').then(snap => {
                 if (!snap.exists()) return;
@@ -886,8 +889,102 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let lastUI_spins = 0;
         let lastUI_payout = 0;
-        let lastPayoutTime = 0;
         let completeTriggeredThisRush = false;
+
+        let lastSyncedSpins = userData.daily_spins || 0;
+        let lastSyncedBalance = (typeof userData.balance === 'number') ? userData.balance : 0;
+        let lastCloudSyncDoneAt = 0;
+        let currentSyncPromise = null;
+        let pendingSync = false;
+        let pendingHasPayout = false;
+        let lastSyncFailed = false;
+        let syncTimer = null;
+        const CLOUD_SYNC_MIN_GAP = 800;
+
+        function doCloudSyncNow() {
+            if (!pendingSync) return Promise.resolve(!lastSyncFailed);
+            if (currentSyncPromise) {
+                return currentSyncPromise.then(() => {
+                    if (pendingSync && !lastSyncFailed) return doCloudSyncNow();
+                    return !lastSyncFailed;
+                });
+            }
+            if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+
+            // 遵守 Firebase Rules: 單次 daily_spins 增量 <= 500
+            const spinGap = userData.daily_spins - lastSyncedSpins;
+            const sendsPartialSpins = spinGap > 400;
+            const spinsToSend = sendsPartialSpins ? (lastSyncedSpins + 400) : userData.daily_spins;
+
+            const sentBalance = currentWallet;
+            const hadPayout = pendingHasPayout;
+            const needsLastSync = hadPayout || (sentBalance > lastSyncedBalance);
+            const updatePayload = {
+                balance: sentBalance,
+                daily_spins: spinsToSend,
+                daily_profit: userData.daily_profit
+            };
+            if (needsLastSync) {
+                updatePayload.last_sync = firebase.database.ServerValue.TIMESTAMP;
+            }
+
+            pendingSync = sendsPartialSpins;
+            pendingHasPayout = false;
+            lastSyncFailed = false;
+
+            currentSyncPromise = userRef.update(updatePayload)
+                .then(() => {
+                    lastSyncedSpins = spinsToSend;
+                    lastSyncedBalance = sentBalance;
+                    lastCloudSyncDoneAt = Date.now();
+                    return true;
+                })
+                .catch((err) => {
+                    console.warn("雲端同步失敗:", err, updatePayload);
+                    pendingSync = true;
+                    lastSyncFailed = true;
+                    if (needsLastSync) pendingHasPayout = true;
+                    return false;
+                })
+                .finally(() => {
+                    currentSyncPromise = null;
+                    if (pendingSync && !syncTimer && !lastSyncFailed) {
+                        syncTimer = setTimeout(() => { syncTimer = null; doCloudSyncNow(); }, CLOUD_SYNC_MIN_GAP);
+                    }
+                });
+
+            return currentSyncPromise;
+        }
+
+        function scheduleCloudSync(hasPayout = false) {
+            pendingSync = true;
+            lastSyncFailed = false;
+            if (hasPayout) pendingHasPayout = true;
+            if (syncTimer) return;
+            const elapsed = Date.now() - lastCloudSyncDoneAt;
+            const waitMs = Math.max(150, CLOUD_SYNC_MIN_GAP - elapsed);
+            syncTimer = setTimeout(() => {
+                syncTimer = null;
+                doCloudSyncNow();
+            }, waitMs);
+        }
+
+        function flushForRanking() {
+            if (!pendingSync && !currentSyncPromise) return Promise.resolve(!lastSyncFailed);
+            const waitMs = Math.max(0, CLOUD_SYNC_MIN_GAP - (Date.now() - lastCloudSyncDoneAt));
+            if (waitMs > 0) {
+                return new Promise((resolve) => {
+                    setTimeout(() => { doCloudSyncNow().then(resolve); }, waitMs);
+                });
+            }
+            return doCloudSyncNow();
+        }
+
+        window.addEventListener("pagehide", () => { if (pendingSync) doCloudSyncNow(); });
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "hidden" && pendingSync) doCloudSyncNow();
+        });
+
 
 
         if (typeof window.updateUI === "function") {
@@ -895,10 +992,16 @@ document.addEventListener("DOMContentLoaded", () => {
             window.updateUI = function () {
                 const todayStr = getJSTDate().toDateString();
                 if (userData.last_date !== todayStr) {
+                    if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+                    pendingSync = false;
+                    pendingHasPayout = false;
+                    lastSyncFailed = false;
+                    lastSyncedSpins = 0;
                     userData.daily_spins = 0;
                     userData.daily_profit = 0;
                     userData.last_date = todayStr;
                     userRef.update({ daily_spins: 0, daily_profit: 0, last_date: todayStr });
+
                     
                     let playBtn = document.getElementById("btn-play");
                     if (playBtn && playBtn.disabled) {
@@ -934,7 +1037,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
 
-                let new_payout = parseInt(payoutEl.innerText.replace(/,/g, '')) || 0;
+                let payoutMatch = payoutEl.innerText.replace(/,/g, '').match(/\d+/);
+                let new_payout = payoutMatch ? parseInt(payoutMatch[0], 10) : 0;
                 let new_rush = rushEl ? (parseInt(rushEl.innerText.replace(/,/g, '')) || 0) : 0;
 
                 if (new_spins > 100 && new_spins > currentMaxHamari) {
@@ -963,25 +1067,29 @@ document.addEventListener("DOMContentLoaded", () => {
                     completeTriggeredThisRush = false;
 
                     if (lastUI_payout >= 10000 && !alreadySaved) {
+                        const savedPayout = lastUI_payout;
                         const todayDate = getJSTDate();
                         const dateStr = `${todayDate.getMonth() + 1}/${todayDate.getDate()}`;
                         const dateKey = `${todayDate.getFullYear()}_${todayDate.getMonth() + 1}_${todayDate.getDate()}`;
 
-                        db.ref('machine_rankings/' + machineName).push({ uid: uid, user: currentUserName, payout: lastUI_payout, date: dateStr })
-                            .then(() => cleanupMachineRankings(machineName)); // 👈 追加清理呼叫
+                        flushForRanking().then((ok) => {
+                            if (!ok) return;
+                            db.ref('machine_rankings/' + machineName).push({ uid: uid, user: currentUserName, payout: savedPayout, date: dateStr })
+                                .then(() => cleanupMachineRankings(machineName));
 
-                        db.ref('server_records/daily_best').transaction((curr) => {
-                            if (!curr || curr.date !== dateStr || lastUI_payout > curr.payout) {
-                                return { uid: uid, user: currentUserName, payout: lastUI_payout, date: dateStr, processed: false };
-                            }
-                            return;
-                        });
+                            db.ref('server_records/daily_best').transaction((curr) => {
+                                if (!curr || curr.date !== dateStr || savedPayout > curr.payout) {
+                                    return { uid: uid, user: currentUserName, payout: savedPayout, date: dateStr, processed: false };
+                                }
+                                return;
+                            });
 
-                        db.ref(`server_records/daily_bests_log/${dateKey}`).transaction((curr) => {
-                            if (!curr || lastUI_payout > curr.payout) {
-                                return { uid: uid, user: currentUserName, payout: lastUI_payout, date: dateStr, processed: false };
-                            }
-                            return;
+                            db.ref(`server_records/daily_bests_log/${dateKey}`).transaction((curr) => {
+                                if (!curr || savedPayout > curr.payout) {
+                                    return { uid: uid, user: currentUserName, payout: savedPayout, date: dateStr, processed: false };
+                                }
+                                return;
+                            });
                         });
                     }
                 }
@@ -1006,36 +1114,28 @@ document.addEventListener("DOMContentLoaded", () => {
                     needUpdateCloud = true;
                 }
 
+                let blockedPayout = false;
                 if (payout_diff > 0) {
-                    const now = Date.now();
                     const realPayout = (typeof game !== 'undefined')
                         ? (typeof game.session_payout === 'number' ? game.session_payout : (typeof game.payout === 'number' ? game.payout : null))
                         : null;
-                    const isDomTampered = (realPayout !== null && new_payout !== realPayout);
-                    if (payout_diff > 95000 || isDomTampered || (now - lastPayoutTime) < 300) {
-                        console.warn("異常派彩被攔截");
+                    const isDomTampered = (realPayout !== null && Math.abs(new_payout - realPayout) > 1);
+                    if (payout_diff > 130000 || isDomTampered) {
+                        console.warn("異常派彩被攔截", { machineName, payout_diff, new_payout, realPayout });
+                        blockedPayout = true;
                         lastUI_payout = new_payout;
-                        return;
+                    } else {
+                        let gain = payout_diff * exchangeRate;
+                        currentWallet += gain;
+                        sessionNetProfit += gain;
+                        needUpdateCloud = true;
                     }
-                    lastPayoutTime = now;
-                    let gain = payout_diff * exchangeRate;
-                    currentWallet += gain;
-                    sessionNetProfit += gain;
-                    needUpdateCloud = true;
                 }
 
                 if (needUpdateCloud) {
                     userData.balance = currentWallet;
                     userData.daily_profit = (userData.daily_profit || 0) + sessionNetProfit;
-                    let updatePayload = {
-                        balance: currentWallet,
-                        daily_spins: userData.daily_spins,
-                        daily_profit: userData.daily_profit
-                    };
-                    if (payout_diff > 0) {
-                        updatePayload.last_sync = firebase.database.ServerValue.TIMESTAMP;
-                    }
-                    userRef.update(updatePayload);
+                    scheduleCloudSync(payout_diff > 0 && !blockedPayout);
                 }
 
 
@@ -1043,29 +1143,32 @@ document.addEventListener("DOMContentLoaded", () => {
                 lastUI_spins = new_spins;
                 lastUI_payout = new_payout;
 
-                if (new_payout >= 95000 && !completeTriggeredThisRush) {
+                if (new_payout >= 95000 && !completeTriggeredThisRush && !blockedPayout) {
                     completeTriggeredThisRush = true;
                     const todayDate = getJSTDate();
                     const dateStr = `${todayDate.getMonth() + 1}/${todayDate.getDate()}`;
                     const dateKey = `${todayDate.getFullYear()}_${todayDate.getMonth() + 1}_${todayDate.getDate()}`;
 
-                    db.ref('machine_rankings/' + machineName).push({ uid: uid, user: currentUserName, payout: new_payout, date: dateStr })
-                        .then(() => cleanupMachineRankings(machineName)); // 👈 追加清理呼叫
+                    const savedCompletePayout = new_payout;
+                    flushForRanking().then((ok) => {
+                            if (!ok) return;
+                        db.ref('machine_rankings/' + machineName).push({ uid: uid, user: currentUserName, payout: savedCompletePayout, date: dateStr })
+                            .then(() => cleanupMachineRankings(machineName));
 
-                    db.ref('server_records/daily_best').transaction((curr) => {
-                        if (!curr || curr.date !== dateStr || new_payout > curr.payout) {
-                            return { uid: uid, user: currentUserName, payout: new_payout, date: dateStr, processed: false };
-                        }
-                        return;
+                        db.ref('server_records/daily_best').transaction((curr) => {
+                            if (!curr || curr.date !== dateStr || savedCompletePayout > curr.payout) {
+                                return { uid: uid, user: currentUserName, payout: savedCompletePayout, date: dateStr, processed: false };
+                            }
+                            return;
+                        });
+
+                        db.ref(`server_records/daily_bests_log/${dateKey}`).transaction((curr) => {
+                            if (!curr || savedCompletePayout > curr.payout) {
+                                return { uid: uid, user: currentUserName, payout: savedCompletePayout, date: dateStr, processed: false };
+                            }
+                            return;
+                        });
                     });
-
-                    db.ref(`server_records/daily_bests_log/${dateKey}`).transaction((curr) => {
-                        if (!curr || new_payout > curr.payout) {
-                            return { uid: uid, user: currentUserName, payout: new_payout, date: dateStr, processed: false };
-                        }
-                        return;
-                    });
-
                     if (!userData.has_completed) {
                         userData.has_completed = true;
                         userRef.update({ has_completed: true });
@@ -1359,8 +1462,10 @@ setTimeout(() => {
                     'slime.html', 'takt.html', 'majo.html', 'utaware.html',
                     'fireforce2_399.html', 'otome7.html', 'garo12.html', 'garo13.html', 'kinnikuman.html',
                     'cafeterrace.html', 'cafeterrace_heroine.html', 'baki2.html', 'gensan2.html',
-                    'symphogear4.html', 'bastard.html', 'nyanko.html', 'shangrila.html'
+                    'symphogear4.html', 'bastard.html', 'nyanko.html', 'shangrila.html',
+                    'iseleve_gyakuten.html'
                 ]);
+
 
                 const isHeavyMachine = heavyMachinePages.has(pageName) || /(?:399|437|487|499|999|1394|北斗|無職転生|EDENS|SEED|転生したらスライム|takt|タクト|魔女と野獣|うたわれるもの|戦国乙女|牙狼|キン肉マン|カフェテラス|バキ|大工の源さん|シンフォギア|BASTARD|にゃんこ大戦争|シャングリラ)/i.test(machineTitle);
 
@@ -1382,15 +1487,35 @@ setTimeout(() => {
                     && !isRushChallengeFailure;
                 const isRunthroughExplicit = /駆け抜け|スルー/.test(translatedText) && !isRushChallengeFailure;
 
+                const queueCounterInc = (queueKey, field, unlockField, threshold) => {
+                    const ref = titleDb.ref('users/' + uid + '/' + field);
+                    window[queueKey] = (window[queueKey] || Promise.resolve())
+                        .then(() => ref.once('value'))
+                        .then(snap => {
+                            const cur = Number(snap.val());
+                            const base = Number.isFinite(cur) && cur >= 0 ? cur : 0;
+                            const next = base + 1;
+                            return ref.set(next).then(() => {
+                                if (next >= threshold) {
+                                    return titleDb.ref('users/' + uid).update({ [unlockField]: true });
+                                }
+                            });
+                        })
+                        .catch(err => console.warn(field + ' 更新失敗:', err));
+                };
+
+                const queueCounterReset = (queueKey, field) => {
+                    const ref = titleDb.ref('users/' + uid + '/' + field);
+                    window[queueKey] = (window[queueKey] || Promise.resolve())
+                        .then(() => ref.set(0))
+                        .catch(err => console.warn(field + ' 重置失敗:', err));
+                };
+
                 if (isRushEnd || isRunthroughExplicit) {
                     if (isRunthroughExplicit || rushCount <= 1) {
-                        titleDb.ref('users/' + uid + '/runthrough_count').transaction(count => {
-                            let newCount = (count || 0) + 1;
-                            if (newCount >= 7) titleDb.ref('users/' + uid).update({ title_runthrough: true });
-                            return newCount;
-                        });
+                        queueCounterInc('_runQueue', 'runthrough_count', 'title_runthrough', 7);
                     } else {
-                        titleDb.ref('users/' + uid + '/runthrough_count').set(0);
+                        queueCounterReset('_runQueue', 'runthrough_count');
                     }
                 }
 
@@ -1404,17 +1529,13 @@ setTimeout(() => {
 
                 if (isNormalLoss) {
                     if (rushCount <= 1 && actualSpins !== window._lastHellCountedSpin) {
-                        window._lastHellCountedSpin = actualSpins; 
-                        titleDb.ref('users/' + uid + '/single_hell_count').transaction(count => {
-                            let newCount = (count || 0) + 1;
-                            if (newCount >= 10) titleDb.ref('users/' + uid).update({ title_hell: true });
-                            return newCount;
-                        });
+                        window._lastHellCountedSpin = actualSpins;
+                        queueCounterInc('_hellQueue', 'single_hell_count', 'title_hell', 10);
                     }
                 }
 
                 if (isRealRushEnter || translatedText.includes("継続") || translatedText.includes("連)") || rushCount >= 2) {
-                    titleDb.ref('users/' + uid + '/single_hell_count').set(0);
+                    queueCounterReset('_hellQueue', 'single_hell_count');
                 }
 
                 // ==========================================

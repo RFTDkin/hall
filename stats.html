@@ -684,6 +684,15 @@
             <div class="progress-text" id="iseleve-prog">待機中...</div>
         </div>
 
+        <div class="machine-card" id="card-iseleve_gyakuten" style="border-top: 5px solid #b388ff;">
+            <h3 class="machine-title">eいせれべ 逆転劇への道ver</h3>
+            <div class="stat-row"><span class="stat-label">平均初当り回転:</span><span class="stat-value val-spins" id="iseleve_gyakuten-spins">---</span></div>
+            <div class="stat-row"><span class="stat-label">平均獲得出玉:</span><span class="stat-value val-payout" id="iseleve_gyakuten-payout">---</span></div>
+            <div class="stat-row"><span class="stat-label">最大一撃出玉:</span><span class="stat-value val-max" id="iseleve_gyakuten-max">---</span></div>
+            <div class="stat-row"><span class="stat-label">プレイヤー累計収支:</span><span class="stat-value val-profit" id="iseleve_gyakuten-profit">---</span></div>
+            <div class="progress-text" id="iseleve_gyakuten-prog">待機中...</div>
+        </div>
+
         <div class="machine-card tag-rezero2" id="card-rezero2" style="border-top: 5px solid #d500f9;">
             <h3 class="machine-title">e Re:ゼロから始める異世界生活 season2</h3>
             <div class="stat-row"><span class="stat-label">平均初当り回転:</span><span class="stat-value val-spins" id="rezero2-spins">---</span></div>
@@ -2863,6 +2872,67 @@
             }
             return { spins, payout };
         }
+
+        function simIseleveGyakuten() {
+            let spins = 0;
+            let payout = 0;
+
+            // RUSH：ST100回転 / 1/72.8
+            function runRush() {
+                while (payout < 95000) {
+                    let hit = false;
+                    for (let i = 0; i < 100; i++) {
+                        if (Math.random() < 1 / 72.8) {
+                            hit = true;
+                            break;
+                        }
+                    }
+                    if (!hit) break;
+
+                    // 5% = 6000個＋1G連再抽選；95% = 3000個結束1G連
+                    let in1G = true;
+                    while (in1G && payout < 95000) {
+                        if (Math.random() < 0.05) {
+                            payout += 6000;
+                        } else {
+                            payout += 3000;
+                            in1G = false;
+                        }
+                    }
+                }
+            }
+
+            // 通常時
+            while (true) {
+                spins++;
+                const roll = Math.random();
+                const pSymbol = 1 / 399.7;
+                const pCharge = 1 / 2723.4;
+
+                if (roll < pSymbol) {
+                    payout += 200; // 図柄揃い
+                    if (payout >= 95000) break;
+
+                    if (Math.random() < 0.40) {
+                        if (Math.random() < 0.50) {
+                            payout += 6000; // 逆転劇 演出成功（特図2×4回分）
+                            if (payout >= 95000) break;
+                            runRush(); // 成功入 RUSH
+                        } else {
+                            payout += 3000; // 逆転劇 演出失敗（特図2×2回分）
+                        }
+                    }
+
+                    break;
+                } else if (roll < pSymbol + pCharge) {
+                    payout += 200; // チャージ
+                    break;
+                }
+            }
+
+            return { spins, payout };
+        }
+
 
         function simRezero2() {
             let spins = 0, payout = 0;
@@ -5586,6 +5656,7 @@
             await runMachineSim('ginpara', simGinpara, 1000 / 22, iterations);
             await runMachineSim('sea5', simSea5, 1000 / 17, iterations);
             await runMachineSim('iseleve', simIseleve, 1000 / 27, iterations);
+            await runMachineSim('iseleve_gyakuten', simIseleveGyakuten, 1000 / 25, iterations);
             await runMachineSim('rezero2', simRezero2, 1000 / 17, iterations);
             await runMachineSim('rezero2_129', simRezero2_129, 1000 / 16, iterations); // 1000円=17回転
             // 加入鬼がかり2 (千円16回轉 -> 1000 / 16)
